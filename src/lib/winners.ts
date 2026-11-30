@@ -1,5 +1,5 @@
 import type { ReelWinner } from "@/components/ReelMachine";
-import { ordinal } from "./dates";
+import { DRAW_PLAN, ordinal } from "./dates";
 import { SELECTIONS_PER_PARTICIPANT } from "./draw-engine";
 import type { Lang } from "./i18n";
 import { translate } from "./i18n";
@@ -9,6 +9,22 @@ function appearancesUpTo(state: CampaignState, date: string, id: string): number
   return Object.values(state.results).filter(
     (r) => r.date <= date && r.participantIds.includes(id),
   ).length;
+}
+
+/** Most recent revealed draw days strictly before `today` (newest first). */
+export function previousRevealedDays(
+  state: CampaignState,
+  today: string,
+  limit = 3,
+): { date: string; participantIds: string[] }[] {
+  return DRAW_PLAN.map((d) => d.date)
+    .filter((date) => date < today && Boolean(state.results[date]))
+    .slice(-limit)
+    .reverse()
+    .map((date) => ({
+      date,
+      participantIds: state.results[date]!.participantIds,
+    }));
 }
 
 /** The winners of `date` with their selection number and the chances they have left. */

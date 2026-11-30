@@ -12,7 +12,7 @@ import { CAMPAIGN_END, CAMPAIGN_START, countWord, formatDateLong, winnersOn } fr
 import { DRAW_DAY_COUNT, campaignStats } from "@/lib/draw-engine";
 import { useLang, useT } from "@/lib/language";
 import { drawStatusFor, todayStatus, useCampaign } from "@/lib/store";
-import { buildReelWinners } from "@/lib/winners";
+import { buildReelWinners, previousRevealedDays } from "@/lib/winners";
 
 const noop = () => {};
 
@@ -45,6 +45,11 @@ export default function HomePage() {
   const winners = useMemo<ReelWinner[] | null>(
     () => (state && todayResult ? buildReelWinners(state, todayResult.participantIds, today, false, lang) : null),
     [state, todayResult, today, lang],
+  );
+
+  const recentDays = useMemo(
+    () => (state ? previousRevealedDays(state, today, 3) : []),
+    [state, today],
   );
 
   if (!state || !status || !drawStatus) {
@@ -247,24 +252,17 @@ export default function HomePage() {
                 }`}
               >
                 {winners.map((w, i) => (
-                  <article
+                  <WinnerCard
                     key={w.id}
-                    className="paper gold-frame lift rise flex flex-col items-center px-5 py-7 text-center"
-                    style={{ borderRadius: 2, animationDelay: `${i * 110}ms` }}
-                  >
-                    <FestiveAccent />
-                    <Avatar id={w.id} name={w.name} photo={state.photos[w.id]} size={112} />
-                    <h3 className="font-display mt-5 text-[1.35rem] font-medium leading-tight text-[#173D32]">
-                      {w.name}
-                    </h3>
-                    <div className="rule-solid mt-4 w-full pt-4">
-                      <p className="label text-[#B08F4C]">{w.selectionLabel}</p>
-                      <p className="mt-2 text-[0.86rem] text-[#4A463C]">{w.remainingLabel}</p>
-                    </div>
-                    <p className="label mt-4 text-[0.52rem] text-[#6E6A5E]">
-                      {t("Locked {date}", { date: formatDateLong(today, lang) })}
-                    </p>
-                  </article>
+                    id={w.id}
+                    name={w.name}
+                    photo={state.photos[w.id]}
+                    selectionLabel={w.selectionLabel}
+                    remainingLabel={w.remainingLabel}
+                    date={today}
+                    lang={lang}
+                    delay={i * 110}
+                  />
                 ))}
               </div>
 
@@ -287,6 +285,41 @@ export default function HomePage() {
               </p>
             </div>
           )}
+
+          {recentDays.length > 0 ? (
+            <div className="mt-14">
+              <Overline>{t("Last 3 draw days")}</Overline>
+              <div className="mt-7 flex flex-col gap-10">
+                {recentDays.map((day) => {
+                  const dayWinners = buildReelWinners(state, day.participantIds, day.date, false, lang);
+                  return (
+                    <div key={day.date}>
+                      <p className="label text-gold">{formatDateLong(day.date, lang)}</p>
+                      <div
+                        className={`mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 ${
+                          dayWinners.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+                        }`}
+                      >
+                        {dayWinners.map((w) => (
+                          <WinnerCard
+                            key={`${day.date}-${w.id}`}
+                            id={w.id}
+                            name={w.name}
+                            photo={state.photos[w.id]}
+                            selectionLabel={w.selectionLabel}
+                            remainingLabel={w.remainingLabel}
+                            date={day.date}
+                            lang={lang}
+                            compact
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -307,6 +340,55 @@ function FestiveAccent() {
       <path d="M17 2 L18.9 7.4 L24.6 7.6 L20 11 L21.7 16.4 L17 13 L12.3 16.4 L14 11 L9.4 7.6 L15.1 7.4 Z" fill="#D6B56D" />
       <path d="M2 9 H8 M26 9 H32" stroke="#D6B56D" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
     </svg>
+  );
+}
+
+function WinnerCard({
+  id,
+  name,
+  photo,
+  selectionLabel,
+  remainingLabel,
+  date,
+  lang,
+  delay = 0,
+  compact = false,
+}: {
+  id: string;
+  name: string;
+  photo?: string | null;
+  selectionLabel: string;
+  remainingLabel: string;
+  date: string;
+  lang: "en" | "fr";
+  delay?: number;
+  compact?: boolean;
+}) {
+  const t = useT();
+  return (
+    <article
+      className={`paper gold-frame lift rise flex flex-col items-center text-center ${
+        compact ? "px-3.5 py-5" : "px-5 py-7"
+      }`}
+      style={{ borderRadius: 2, animationDelay: `${delay}ms` }}
+    >
+      {!compact ? <FestiveAccent /> : null}
+      <Avatar id={id} name={name} photo={photo} size={compact ? 72 : 112} />
+      <h3
+        className={`font-display capitalize font-medium leading-tight text-[#173D32] ${
+          compact ? "mt-3 text-[1.1rem]" : "mt-5 text-[1.35rem]"
+        }`}
+      >
+        {name}
+      </h3>
+      <div className={`rule-solid w-full ${compact ? "mt-3 pt-3" : "mt-4 pt-4"}`}>
+        <p className="label text-[#B08F4C]">{selectionLabel}</p>
+        {!compact ? <p className="mt-2 text-[0.86rem] text-[#4A463C]">{remainingLabel}</p> : null}
+      </div>
+      <p className={`label text-[0.52rem] text-[#6E6A5E] ${compact ? "mt-3" : "mt-4"}`}>
+        {t("Locked {date}", { date: formatDateLong(date, lang) })}
+      </p>
+    </article>
   );
 }
 

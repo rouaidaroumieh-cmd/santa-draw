@@ -13,7 +13,8 @@ import {
   todayStatus,
   useCampaign,
 } from "@/lib/store";
-import { buildReelWinners } from "@/lib/winners";
+import { buildReelWinners, previousRevealedDays } from "@/lib/winners";
+import Avatar from "./Avatar";
 import Dialog from "./Dialog";
 import ReelMachine, { type ReelWinner } from "./ReelMachine";
 
@@ -47,6 +48,11 @@ export default function DailyDraw() {
     if (todayResult) return buildReelWinners(state, todayResult.participantIds, today, false, lang);
     return liveWinners;
   }, [state, todayResult, liveWinners, today, lang]);
+
+  const recentDays = useMemo(
+    () => (state ? previousRevealedDays(state, today, 3) : []),
+    [state, today],
+  );
 
   if (!state || !status) {
     return <p className="label label-gold animate-pulse">{t("Preparing the Christmas machine…")}</p>;
@@ -170,6 +176,51 @@ export default function DailyDraw() {
         >
           {notice.text}
         </p>
+      ) : null}
+
+      {winners && winners.length > 0 && !spinning ? (
+        <div className="mt-6 border border-[rgba(214,181,109,0.35)] bg-[rgba(9,30,24,0.45)] px-5 py-5">
+          <p className="label text-gold">{t("Today's Christmas picks")}</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {winners.map((w) => (
+              <li key={w.id} className="flex items-center gap-3 text-ivory">
+                <Avatar id={w.id} name={w.name} photo={state.photos[w.id]} size={44} />
+                <div className="min-w-0">
+                  <p className="truncate capitalize" style={{ fontWeight: 600 }}>
+                    {w.name}
+                  </p>
+                  <p className="text-[0.78rem] text-ivory/60">{w.selectionLabel}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {recentDays.length > 0 ? (
+        <div className="mt-5 border border-[rgba(214,181,109,0.28)] bg-[rgba(9,30,24,0.35)] px-5 py-5">
+          <p className="label text-gold">{t("Last 3 draw days")}</p>
+          <div className="mt-4 flex flex-col gap-5">
+            {recentDays.map((day) => {
+              const dayWinners = buildReelWinners(state, day.participantIds, day.date, false, lang);
+              return (
+                <div key={day.date}>
+                  <p className="text-[0.8rem] tracking-[0.12em] text-ivory/55 uppercase">
+                    {formatDateLong(day.date, lang)}
+                  </p>
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                    {dayWinners.map((w) => (
+                      <li key={`${day.date}-${w.id}`} className="flex items-center gap-2 text-ivory/90">
+                        <Avatar id={w.id} name={w.name} photo={state.photos[w.id]} size={32} />
+                        <span className="capitalize text-[0.92rem]">{w.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
 
       <Dialog

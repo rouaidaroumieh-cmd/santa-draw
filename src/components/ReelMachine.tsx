@@ -202,6 +202,7 @@ export default function ReelMachine({
                 >
                   {(strip.length ? strip : ["empty"]).map((id, i) => {
                     const person = byId.get(id);
+                    const revealed = Boolean(landed[reel] && person && winners);
                     return (
                       <div
                         key={`${id}-${i}`}
@@ -209,12 +210,30 @@ export default function ReelMachine({
                         style={{ height: ITEM_H }}
                       >
                         {person ? (
-                          <>
-                            <ElfIcon />
-                            <span className="label text-[0.52rem] text-gold/70">
-                              {simulation ? t("Simulation") : t("Participant")}
-                            </span>
-                          </>
+                          revealed ? (
+                            <>
+                              {person.photo ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={person.photo}
+                                  alt=""
+                                  className="h-16 w-16 rounded-full object-cover ring-1 ring-[rgba(214,181,109,0.55)]"
+                                />
+                              ) : (
+                                <ElfIcon />
+                              )}
+                              <span className="max-w-full truncate px-1 font-display text-[1.05rem] capitalize leading-tight text-gold">
+                                {person.name}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <ElfIcon />
+                              <span className="label text-[0.52rem] text-gold/70">
+                                {simulation ? t("Simulation") : t("Participant")}
+                              </span>
+                            </>
+                          )
                         ) : (
                           <span className="label text-gold/50">{t("Sealed")}</span>
                         )}
@@ -236,8 +255,10 @@ export default function ReelMachine({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[rgba(214,181,109,0.28)]"
                 />
-                <span className="label absolute bottom-2 left-0 right-0 text-center text-[0.52rem] text-gold/70">
-                  {[t("First"), t("Second"), t("Third"), t("Fourth")][reel]}
+                <span className="label absolute bottom-2 left-0 right-0 truncate px-1 text-center text-[0.52rem] text-gold/70">
+                  {landed[reel] && winners?.[reel]
+                    ? winners[reel]!.selectionLabel
+                    : [t("First"), t("Second"), t("Third"), t("Fourth")][reel]}
                 </span>
               </div>
             ))}
