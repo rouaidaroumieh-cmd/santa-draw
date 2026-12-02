@@ -7,6 +7,7 @@ import ParticipantGallery from "@/components/ParticipantGallery";
 import ReelMachine, { type ReelWinner } from "@/components/ReelMachine";
 import { CampaignProgress, StatCards } from "@/components/Stats";
 import DailyEngagementPreview from "@/components/DailyEngagementPreview";
+import SantaGuessHomePromo from "@/components/SantaGuessHomePromo";
 import FunLabResultsPreview from "@/components/FunLabResultsPreview";
 import WishPreview from "@/components/WishPreview";
 import { CAMPAIGN_END, CAMPAIGN_START, countWord, formatDateLong, winnersOn } from "@/lib/dates";
@@ -325,6 +326,8 @@ export default function HomePage() {
       </section>
 
       <DailyEngagementPreview />
+
+      <SantaGuessHomePromo />
 
       <FunLabResultsPreview />
 

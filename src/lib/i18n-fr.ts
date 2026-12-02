@@ -674,6 +674,16 @@ export const FR: Record<string, string> = {
   "Your guesses are locked. See the full wall on the results page.":
     "Vos devinettes sont verrouillées. Voir le mur complet sur la page résultats.",
   "Finish and publish": "Terminer et publier",
+  "Season highlight": "À ne pas manquer",
+  "Who secretly gifts whom? Build your list in Fun Lab — change it until {submitDate}. The team wall opens {wallDate}.":
+    "Qui offre secrètement à qui ? Composez votre liste dans le Fun Lab — modifiable jusqu’au {submitDate}. Le mur d’équipe ouvre le {wallDate}.",
+  "Open Secret Santa guesses": "Ouvrir les devinettes Secret Santa",
+  "View the guess wall": "Voir le mur des devinettes",
+  "About the wall": "À propos du mur",
+  "Submissions are closed. The public wall opens on {date}.":
+    "Les envois sont clos. Le mur public ouvre le {date}.",
+  "The guess wall is live — see who thinks X is Secret Santa for Y.":
+    "Le mur est en ligne — voyez qui pense que X est le Secret Santa de Y.",
   "Santa guesses": "Devinettes Santa",
   "Secret Santa guesses": "Devinettes Secret Santa",
   "Each colleague adds pairings in Fun Lab (with PIN), then taps Finish. This page lists everyone’s published guesses — who thinks X is Santa for Y.":
@@ -695,6 +705,28 @@ export const FR: Record<string, string> = {
   "Wish likes": "Likes sur les vœux",
   "Heart the wishes that warm the office.": "Cœur-likez les vœux qui réchauffent le bureau.",
 
+  "Tap a card to open their profile and team notes below.":
+    "Touchez une carte pour voir le profil et les notes de l’équipe en dessous.",
+  "Colleague profile": "Profil du collègue",
+  "Tap a colleague above to see stats and fun facts from the team.":
+    "Touchez un collègue ci-dessus pour voir ses stats et les anecdotes de l’équipe.",
+  "Fun facts from the team": "Anecdotes de l’équipe",
+  "No notes yet — be the first to add one.": "Pas encore de notes — soyez le·a premier·ère.",
+  "Add a note about {name}": "Ajouter une note sur {name}",
+  "Sign in with your Fun Lab PIN to share a fun fact (your name is shown with the note).":
+    "Connectez-vous avec votre PIN Fun Lab pour partager une anecdote (votre prénom apparaît avec la note).",
+  "Pick someone else — colleagues add notes about you here.":
+    "Choisissez quelqu’un d’autre — vos collègues ajoutent des notes sur vous ici.",
+  "A Christmas memory, an inside joke, why they’re on the Nice List…":
+    "Un souvenir de Noël, une blague interne, pourquoi ils sont sur la Nice List…",
+  "Save note": "Enregistrer la note",
+  "One note per colleague — you can edit yours anytime.":
+    "Une note par collègue — vous pouvez la modifier quand vous voulez.",
+  "Selection {ordinal} of three · {remaining} chance(s) left":
+    "Sélection {ordinal} sur trois · il reste {remaining} chance(s)",
+  "No draw day revealed yet.": "Aucun jour de tirage révélé pour l’instant.",
+  "Draw days: {dates}": "Jours de tirage : {dates}",
+  "Could not save.": "Enregistrement impossible.",
   "Meet the participants": "Les participants",
   "Twenty colleagues,": "Vingt collègues,",
   "three chances each": "trois chances chacun",

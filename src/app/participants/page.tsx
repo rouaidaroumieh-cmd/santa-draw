@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import { Overline, PageShell } from "@/components/Chrome";
+import ParticipantDetailPanel from "@/components/participants/ParticipantDetailPanel";
 import { CampaignProgress } from "@/components/Stats";
-import { SELECTIONS_PER_PARTICIPANT, participantStats } from "@/lib/draw-engine";
+import { SELECTIONS_PER_PARTICIPANT, participantStats, type ParticipantStat } from "@/lib/draw-engine";
 import { formatDateShort, ordinal } from "@/lib/dates";
 import { useLang, useT } from "@/lib/language";
 import { useCampaign } from "@/lib/store";
@@ -26,6 +28,16 @@ export default function ParticipantsPage() {
 
   const stats = participantStats(state);
   const editable = Object.keys(state.results).length === 0;
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = useMemo(
+    () => (selectedId ? (stats.find((p) => p.id === selectedId) ?? null) : null),
+    [selectedId, stats],
+  );
+
+  useEffect(() => {
+    if (!selectedId) return;
+    document.getElementById("participant-detail")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [selectedId]);
 
   return (
     <PageShell current="participants">
@@ -70,99 +82,30 @@ export default function ParticipantsPage() {
                       "Configuration is locked: at least one draw has been completed, so names and photographs can no longer change.",
                     )}
               </p>
+              <p className="mt-2 text-[0.88rem] text-ivory/55">
+                {t("Tap a card to open their profile and team notes below.")}
+              </p>
 
               <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {stats.map((p, i) => (
-                  <article
+                  <ParticipantCard
                     key={p.id}
-                    className="paper gold-frame lift flex flex-col px-5 py-6"
-                    style={{ borderRadius: 2 }}
-                  >
-                    <div className="flex items-start gap-4">
-                      <Avatar id={p.id} name={p.name} photo={state.photos[p.id]} size={72} />
-                      <div className="min-w-0 flex-1">
-                        <h2 className="font-display text-[1.22rem] font-medium leading-tight text-[#173D32]">
-                          {p.name}
-                        </h2>
-                        <p className="mt-1 text-[0.74rem] leading-snug text-[#4A463C]">{p.role}</p>
-                        <p
-                          className={`label mt-2 inline-block px-2 py-1 text-[0.58rem] ${
-                            p.completed
-                              ? "bg-[#D6B56D] text-[#2A2113]"
-                              : "border border-[rgba(122,31,43,0.45)] text-[#7A1F2B]"
-                          }`}
-                        >
-                          {p.completed ? t("Completed") : t("Active")}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="rule-solid mt-5 pt-4">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <p className="label text-[#5C4A1F]">
-                          {t("Selections:")}{" "}
-                          <span className="tabular font-semibold text-[#173D32]">{p.selected}/3</span>
-                        </p>
-                        <p className="label text-[#4A463C]">
-                          {t("Remaining:")}{" "}
-                          <span className="tabular font-semibold text-[#173D32]">{p.remaining}</span>
-                        </p>
-                      </div>
-
-                      {/* three gift-stars */}
-                      <div className="mt-3 flex items-center gap-2">
-                        {Array.from({ length: SELECTIONS_PER_PARTICIPANT }, (_, s) => {
-                          const lit = s < p.selected;
-                          return (
-                            <svg key={s} width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
-                              <path
-                                d="M12 2.6 L14.2 8.6 L20.6 8.8 L15.6 12.6 L17.4 18.8 L12 15.1 L6.6 18.8 L8.4 12.6 L3.4 8.8 L9.8 8.6 Z"
-                                fill={lit ? "#D6B56D" : "none"}
-                                stroke={lit ? "#8A6F35" : "#5C574C"}
-                                strokeWidth="1.25"
-                              />
-                            </svg>
-                          );
-                        })}
-                        <span className="label ml-auto text-[0.58rem] text-[#4A463C]">
-                          {p.completed ? t("All three revealed") : t("{count} left", { count: p.remaining })}
-                        </span>
-                      </div>
-
-                      {/* progress */}
-                      <div className="mt-3 h-[7px] w-full overflow-hidden rounded-full bg-[rgba(74,70,60,0.22)]">
-                        <div
-                          className="h-full rounded-full transition-[width] duration-500"
-                          style={{
-                            width: `${(p.selected / SELECTIONS_PER_PARTICIPANT) * 100}%`,
-                            background:
-                              p.completed
-                                ? "linear-gradient(90deg,#8A6F35,#D6B56D)"
-                                : "linear-gradient(90deg,#7A1F2B,#A33444)",
-                          }}
-                        />
-                      </div>
-
-                      <p className="mt-3 text-[0.78rem] leading-relaxed text-[#3D3A32]">
-                        {p.dates.length === 0
-                          ? t("No selection revealed yet.")
-                          : t("Revealed on {dates}", {
-                              dates: p.dates.map((d) => formatDateShort(d, lang)).join(" · "),
-                            })}
-                      </p>
-                      <p className="sr-only">
-                        {t("Selection {ordinal} of {total}", {
-                          ordinal: ordinal(p.selected, lang),
-                          total: SELECTIONS_PER_PARTICIPANT,
-                        })}
-                      </p>
-                    </div>
-
-                    <span className="label mt-3 text-[0.58rem] text-[#4A463C]">
-                      {t("Entry {number} of 20", { number: String(i + 1).padStart(2, "0") })}
-                    </span>
-                  </article>
+                    p={p}
+                    index={i}
+                    state={state}
+                    lang={lang}
+                    t={t}
+                    selected={selectedId === p.id}
+                    onSelect={() => setSelectedId((cur) => (cur === p.id ? null : p.id))}
+                  />
                 ))}
+              </div>
+
+              <div className="mt-12 scroll-mt-28" id="participant-detail">
+                <Overline>{t("Colleague profile")}</Overline>
+                <div className="mt-5">
+                  <ParticipantDetailPanel state={state} selected={selected} />
+                </div>
               </div>
             </div>
 
@@ -182,5 +125,106 @@ export default function ParticipantsPage() {
         </div>
       </section>
     </PageShell>
+  );
+}
+
+function ParticipantCard({
+  p,
+  index,
+  state,
+  lang,
+  t,
+  selected,
+  onSelect,
+}: {
+  p: ParticipantStat;
+  index: number;
+  state: NonNullable<ReturnType<typeof useCampaign>>;
+  lang: ReturnType<typeof useLang>;
+  t: ReturnType<typeof useT>;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`paper gold-frame lift flex w-full flex-col px-5 py-6 text-left ${
+        selected ? "ring-2 ring-[#D6B56D]" : ""
+      }`}
+      style={{ borderRadius: 2 }}
+      aria-pressed={selected}
+    >
+      <div className="flex items-start gap-4">
+        <Avatar id={p.id} name={p.name} photo={state.photos[p.id]} size={72} />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-[1.22rem] font-medium leading-tight text-[#173D32]">{p.name}</h2>
+          <p className="mt-1 text-[0.74rem] leading-snug text-[#4A463C]">{p.role}</p>
+          <p
+            className={`label mt-2 inline-block px-2 py-1 text-[0.58rem] ${
+              p.completed ? "bg-[#D6B56D] text-[#2A2113]" : "border border-[rgba(122,31,43,0.45)] text-[#7A1F2B]"
+            }`}
+          >
+            {p.completed ? t("Completed") : t("Active")}
+          </p>
+        </div>
+      </div>
+
+      <div className="rule-solid mt-5 pt-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="label text-[#5C4A1F]">
+            {t("Selections:")}{" "}
+            <span className="tabular font-semibold text-[#173D32]">{p.selected}/3</span>
+          </p>
+          <p className="label text-[#4A463C]">
+            {t("Remaining:")}{" "}
+            <span className="tabular font-semibold text-[#173D32]">{p.remaining}</span>
+          </p>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2">
+          {Array.from({ length: SELECTIONS_PER_PARTICIPANT }, (_, s) => {
+            const lit = s < p.selected;
+            return (
+              <svg key={s} width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2.6 L14.2 8.6 L20.6 8.8 L15.6 12.6 L17.4 18.8 L12 15.1 L6.6 18.8 L8.4 12.6 L3.4 8.8 L9.8 8.6 Z"
+                  fill={lit ? "#D6B56D" : "none"}
+                  stroke={lit ? "#8A6F35" : "#5C574C"}
+                  strokeWidth="1.25"
+                />
+              </svg>
+            );
+          })}
+          <span className="label ml-auto text-[0.58rem] text-[#4A463C]">
+            {p.completed ? t("All three revealed") : t("{count} left", { count: p.remaining })}
+          </span>
+        </div>
+
+        <div className="mt-3 h-[7px] w-full overflow-hidden rounded-full bg-[rgba(74,70,60,0.22)]">
+          <div
+            className="h-full rounded-full transition-[width] duration-500"
+            style={{
+              width: `${(p.selected / SELECTIONS_PER_PARTICIPANT) * 100}%`,
+              background: p.completed
+                ? "linear-gradient(90deg,#8A6F35,#D6B56D)"
+                : "linear-gradient(90deg,#7A1F2B,#A33444)",
+            }}
+          />
+        </div>
+
+        <p className="mt-3 text-[0.78rem] leading-relaxed text-[#3D3A32]">
+          {p.dates.length === 0
+            ? t("No selection revealed yet.")
+            : t("Revealed on {dates}", {
+                dates: p.dates.map((d) => formatDateShort(d, lang)).join(" · "),
+              })}
+        </p>
+      </div>
+
+      <span className="label mt-3 text-[0.58rem] text-[#4A463C]">
+        {t("Entry {number} of 20", { number: String(index + 1).padStart(2, "0") })}
+      </span>
+    </button>
   );
 }

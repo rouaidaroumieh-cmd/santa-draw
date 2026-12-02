@@ -54,6 +54,19 @@ export const photos = pgTable(
   (table) => [primaryKey({ columns: [table.campaignId, table.participantId] })],
 );
 
+/** Fun facts / notes about a colleague — one note per author per subject. */
+export const participantNotes = pgTable(
+  "participant_notes",
+  {
+    campaignId: text("campaign_id").notNull(),
+    subjectId: text("subject_id").notNull(),
+    authorName: text("author_name").notNull(),
+    message: text("message").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.campaignId, table.subjectId, table.authorName] })],
+);
+
 /** Fun Lab votes / progress — one row per (game, voter). */
 export const funLabEntries = pgTable(
   "fun_lab_entries",
