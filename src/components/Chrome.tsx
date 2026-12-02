@@ -6,7 +6,8 @@ import DevToolbar from "@/components/DevToolbar";
 import { DEV_MODE } from "@/lib/dev-mode";
 import { type Lang } from "@/lib/i18n";
 import { setLang, useLang, useT } from "@/lib/language";
-import { useSyncError } from "@/lib/store";
+import { isSantaGuessPageOpen } from "@/lib/santa-guess";
+import { useCampaign, useSyncError } from "@/lib/store";
 
 export type SectionKey =
   | "home"
@@ -103,6 +104,11 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
 
 export function SiteHeader({ current }: { current: SectionKey }) {
   const t = useT();
+  const campaign = useCampaign();
+  const today = campaign?.today ?? "";
+  const navItems = NAV.filter(
+    (item) => item.key !== "santa-guesses" || isSantaGuessPageOpen(today),
+  );
   return (
     <header className="sticky top-0 z-40 border-b border-[rgba(214,181,109,0.28)] bg-[rgba(15,43,35,0.92)] backdrop-blur-md">
       <div className="mx-auto grid max-w-[1240px] grid-cols-[1fr_auto] gap-3 px-5 py-4 md:flex md:flex-row md:items-center md:justify-between md:gap-8 md:py-5">
@@ -122,7 +128,7 @@ export function SiteHeader({ current }: { current: SectionKey }) {
           aria-label={t("Main navigation")}
           className="-mx-1 col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-1 px-1 md:col-auto md:row-auto"
         >
-            {NAV.map((item) => {
+            {navItems.map((item) => {
               const active = item.key === current;
               return (
                 <Link

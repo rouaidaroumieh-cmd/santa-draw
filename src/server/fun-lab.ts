@@ -38,6 +38,8 @@ import {
 } from "@/server/daily-engagement";
 import {
   MAX_SANTA_GUESSES,
+  SANTA_GUESS_FUN_LAB_OPEN,
+  SANTA_GUESS_PUBLIC_PAGE_OPEN,
   type SantaGuessBallot,
   type SantaGuessPublicResults,
 } from "@/lib/santa-guess";
@@ -295,6 +297,13 @@ export async function saveFunLabVote(
   if (!isFunLabGame(game)) return { ok: false, error: "Unknown Fun Lab game.", status: 400 };
 
   const today = await getCampaignToday();
+  if (game === "santa-guess" && today < SANTA_GUESS_FUN_LAB_OPEN) {
+    return {
+      ok: false,
+      error: "Secret Santa guesses are not open yet — they start on 19 December.",
+      status: 403,
+    };
+  }
   const normalized = normalizeValue(game, value, { today, voter });
   if (!normalized.ok) return normalized;
 
@@ -604,6 +613,16 @@ function asSantaGuessBallot(value: unknown): SantaGuessBallot {
 
 /** Finished Secret Santa guess ballots for the public wall. */
 export async function loadSantaGuessPublicResults(): Promise<SantaGuessPublicResults> {
+  const today = await getCampaignToday();
+  if (today < SANTA_GUESS_PUBLIC_PAGE_OPEN) {
+    return {
+      guessers: [],
+      finishedCount: 0,
+      pairTally: [],
+      locked: true,
+      opensOn: SANTA_GUESS_PUBLIC_PAGE_OPEN,
+    };
+  }
   const state = await loadFunLabState(null);
   const guessers = Object.entries(state.santaGuess)
     .filter(([, ballot]) => ballot.finished && ballot.guesses.length > 0)

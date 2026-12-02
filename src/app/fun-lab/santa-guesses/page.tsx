@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Overline, PageShell } from "@/components/Chrome";
+import { formatDateLong } from "@/lib/dates";
 import type { SantaGuessPublicResults } from "@/lib/santa-guess";
-import { useT } from "@/lib/language";
+import { useLang, useT } from "@/lib/language";
 
 /** Public wall: who guessed which Secret Santa pairings (after Finish). */
 export default function SantaGuessesPage() {
   const t = useT();
+  const lang = useLang();
   const [results, setResults] = useState<SantaGuessPublicResults | null>(null);
 
   useEffect(() => {
@@ -60,6 +62,21 @@ export default function SantaGuessesPage() {
         <div className="mx-auto max-w-[960px]">
           {!results ? (
             <p className="text-ivory/60">{t("Loading…")}</p>
+          ) : results.locked && results.opensOn ? (
+            <div
+              className="border border-[rgba(214,181,109,0.45)] bg-[rgba(9,30,24,0.55)] px-6 py-8 text-ivory/85"
+              style={{ borderRadius: 2 }}
+            >
+              <p className="label text-gold">{t("Not open yet")}</p>
+              <p className="mt-3 max-w-[560px] text-[0.95rem] leading-relaxed">
+                {t("The public wall opens on {date}. You can still add your guesses in Fun Lab from 19 December.", {
+                  date: formatDateLong(results.opensOn, lang),
+                })}
+              </p>
+              <Link href="/fun-lab#santa-guess" className="btn btn-gold mt-6 inline-flex">
+                {t("Fun Lab")}
+              </Link>
+            </div>
           ) : (
             <>
               <p className="label text-gold">

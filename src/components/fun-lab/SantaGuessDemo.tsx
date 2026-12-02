@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { MAX_SANTA_GUESSES } from "@/lib/santa-guess";
+import { isSantaGuessPageOpen, MAX_SANTA_GUESSES, SANTA_GUESS_PUBLIC_PAGE_OPEN } from "@/lib/santa-guess";
+import { formatDateLong } from "@/lib/dates";
+import { useLang } from "@/lib/language";
 import { useT } from "@/lib/language";
 import { FUN_LAB_ROSTER, isFunLabName, type FunLabName } from "@/lib/fun-lab-roster";
 import { useFunLab } from "./FunLabContext";
@@ -10,7 +12,9 @@ import { useFunLab } from "./FunLabContext";
 /** Guess Secret Santa pairings; Finish locks your ballot for everyone to read. */
 export default function SantaGuessDemo() {
   const t = useT();
+  const lang = useLang();
   const { vote, state } = useFunLab();
+  const wallOpen = isSantaGuessPageOpen(state.today);
   const ballot = state.mine.santaGuess ?? { guesses: [], finished: false };
   const locked = ballot.finished;
   const [santa, setSanta] = useState<FunLabName | "">("");
@@ -59,11 +63,19 @@ export default function SantaGuessDemo() {
             { max: MAX_SANTA_GUESSES },
           )}
         </p>
-        <p className="mt-2 text-[0.85rem] text-[#6E6A5E]">
-          <Link href="/fun-lab/santa-guesses" className="text-[#173D32] underline-offset-2 hover:underline">
-            {t("View everyone’s guesses")}
-          </Link>
-        </p>
+        {wallOpen ? (
+          <p className="mt-2 text-[0.85rem] text-[#6E6A5E]">
+            <Link href="/fun-lab/santa-guesses" className="text-[#173D32] underline-offset-2 hover:underline">
+              {t("View everyone’s guesses")}
+            </Link>
+          </p>
+        ) : (
+          <p className="mt-2 text-[0.85rem] text-[#6E6A5E]">
+            {t("The public wall opens on {date}.", {
+              date: formatDateLong(SANTA_GUESS_PUBLIC_PAGE_OPEN, lang),
+            })}
+          </p>
+        )}
       </div>
 
       {!locked ? (

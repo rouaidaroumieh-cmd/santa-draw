@@ -40,7 +40,7 @@ const FUN_LAB_GAME_LABELS: Record<(typeof FUN_LAB_GAMES)[number], string> = {
   challenge: "Challenge of the day",
   "daily-riddle": "Daily · Riddle of the day",
   "quote-of-day": "Daily · Quote of the day",
-  "santa-guess": "Daily · Guess the Secret Santas",
+  "santa-guess": "Guess the Secret Santas",
   "og-movie": "Games · Guess the Christmas movie",
   "og-sack": "Games · Santa’s sack",
   "og-wheel": "Games · Spin the Christmas wheel",

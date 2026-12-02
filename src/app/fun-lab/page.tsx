@@ -14,14 +14,16 @@ import MemoryMatchDemo from "@/components/fun-lab/MemoryMatchDemo";
 import MostLikelyDemo from "@/components/fun-lab/MostLikelyDemo";
 import PollDemo from "@/components/fun-lab/PollDemo";
 import { useScrollToHashWhen } from "@/hooks/useScrollToHashWhen";
-import { useT } from "@/lib/language";
+import { formatDateLong } from "@/lib/dates";
+import { isSantaGuessFunLabOpen, SANTA_GUESS_FUN_LAB_OPEN } from "@/lib/santa-guess";
+import { useT, useLang } from "@/lib/language";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
 const FUN_LAB_HASH_TARGETS: Record<string, string> = {
   "daily-riddle": "Daily · Riddle of the day",
   "quote-of-day": "Daily · Quote of the day",
-  "santa-guess": "Daily · Guess the Secret Santas",
+  "santa-guess": "Guess the Secret Santas",
 };
 
 function funLabHashSectionLabel(hash: string, t: (key: string) => string): string | null {
@@ -51,7 +53,9 @@ function LabSection({
 
 function FunLabBody() {
   const t = useT();
-  const { ready, name, logout, error } = useFunLab();
+  const lang = useLang();
+  const { ready, name, logout, error, state } = useFunLab();
+  const santaGuessOpen = isSantaGuessFunLabOpen(state.today);
   const [locationHash, setLocationHash] = useState("");
   const [pendingHashLabel, setPendingHashLabel] = useState<string | null>(null);
 
@@ -141,14 +145,25 @@ function FunLabBody() {
         </div>
 
         <div id="santa-guess" className="scroll-mt-28">
-          <LabSection
-            title={t("Daily · Guess the Secret Santas")}
-            how={t(
-              "Who do you think secretly gifts whom? Add up to eight pairings, then Finish — your ballot appears on the public guesses page.",
-            )}
-          >
-            <SantaGuessDemo />
-          </LabSection>
+          {santaGuessOpen ? (
+            <LabSection
+              title={t("Guess the Secret Santas")}
+              how={t(
+                "Same guesses for the whole season — not a daily game. Add up to eight pairings, then Finish. The public wall opens on 21 December.",
+              )}
+            >
+              <SantaGuessDemo />
+            </LabSection>
+          ) : (
+            <section>
+              <Overline>{t("Guess the Secret Santas")}</Overline>
+              <p className="mt-3 max-w-[720px] text-[0.95rem] leading-relaxed text-ivory/70">
+                {t("This section opens on {date}.", {
+                  date: formatDateLong(SANTA_GUESS_FUN_LAB_OPEN, lang),
+                })}
+              </p>
+            </section>
+          )}
         </div>
 
         <LabSection
