@@ -547,6 +547,21 @@ export const FR: Record<string, string> = {
   "Completed by": "Terminés par",
   "Nobody yet": "Personne pour l’instant",
   "Daily engagement": "Engagement du jour",
+  "What to do today": "Quoi faire aujourd’hui",
+  "This is just for fun — you do not need it for the Christmas draw. On this home page you only read the riddle and quote. To play, use Fun Lab with your name and PIN.":
+    "C’est juste pour s’amuser — ce n’est pas obligatoire pour le tirage de Noël. Sur cette page d’accueil vous ne faites que lire l’énigme et la citation. Pour jouer, allez dans le Fun Lab avec votre prénom et votre PIN.",
+  "in the menu.": "dans le menu.",
+  "Sign in with your first name (as on the roster) and your 4-digit PIN.":
+    "Connectez-vous avec votre prénom (comme sur la liste des participants) et votre PIN à 4 chiffres.",
+  "At the top: tap one answer for the riddle, then vote for one quote.":
+    "En haut de la page : une réponse pour l’énigme, puis un vote pour une citation.",
+  "Optional: Secret Santa in Fun Lab, or a calendar surprise in":
+    "En option : Secret Santa dans le Fun Lab, ou une surprise calendrier dans",
+  "Each working day: one riddle answer and one quote vote — then they lock.":
+    "Chaque jour ouvré : une réponse à l’énigme et un vote citation — puis c’est verrouillé.",
+  "Go to Fun Lab — answer today": "Aller au Fun Lab — répondre aujourd’hui",
+  "Preview on the home page — play in Fun Lab":
+    "Aperçu sur l’accueil — à jouer dans le Fun Lab",
   "Riddle of the day": "Énigme du jour",
   "Quote of the day": "Citation du jour",
   "Daily · Riddle of the day": "Quotidien · Énigme du jour",
