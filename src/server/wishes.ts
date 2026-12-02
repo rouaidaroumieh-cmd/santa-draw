@@ -48,15 +48,20 @@ function groupReactions(
 
 async function reactionsForWishes(wishIds: string[]): Promise<Map<string, WishReactionGroup[]>> {
   if (wishIds.length === 0) return new Map();
-  const rows = await getDb()
-    .select({
-      wishId: wishReactions.wishId,
-      reactorName: wishReactions.reactorName,
-      emoji: wishReactions.emoji,
-    })
-    .from(wishReactions)
-    .where(inArray(wishReactions.wishId, wishIds));
-  return groupReactions(rows);
+  try {
+    const rows = await getDb()
+      .select({
+        wishId: wishReactions.wishId,
+        reactorName: wishReactions.reactorName,
+        emoji: wishReactions.emoji,
+      })
+      .from(wishReactions)
+      .where(inArray(wishReactions.wishId, wishIds));
+    return groupReactions(rows);
+  } catch (err) {
+    console.error("[wishes] reactions table unavailable — run npm run db:push on production", err);
+    return new Map();
+  }
 }
 
 function toWish(row: WishRow, reactions: WishReactionGroup[]): Wish {

@@ -25,17 +25,27 @@ export default function WishWall() {
   const [author, setAuthor] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   const loadWishes = useCallback(
     () =>
       fetch("/api/wishes", { cache: "no-store" })
-        .then((res) => (res.ok ? (res.json() as Promise<{ approved: Wish[] }>) : null))
-        .then((data) => {
-          if (data) setWishes(data.approved.map((w) => ({ ...w, reactions: w.reactions ?? [] })));
+        .then(async (res) => {
+          if (!res.ok) {
+            const body = (await res.json().catch(() => null)) as { error?: string } | null;
+            throw new Error(body?.error ?? `HTTP ${res.status}`);
+          }
+          return res.json() as Promise<{ approved: Wish[] }>;
         })
-        .catch(() => undefined),
-    [],
+        .then((data) => {
+          setLoadError(null);
+          setWishes(data.approved.map((w) => ({ ...w, reactions: w.reactions ?? [] })));
+        })
+        .catch((err: unknown) => {
+          setLoadError(err instanceof Error ? err.message : t("Your wish could not be sent."));
+        }),
+    [t],
   );
 
   useEffect(() => {
@@ -161,11 +171,16 @@ export default function WishWall() {
       </form>
 
       <div className="flex min-h-0 flex-col gap-3">
-        {wishes.length === 0 ? (
+        {loadError ? (
+          <p role="alert" className="text-[0.95rem] text-[#ffb4bc]">
+            {t("We could not load the wish wall.")} {loadError}
+          </p>
+        ) : null}
+        {!loadError && wishes.length === 0 ? (
           <p className="font-display text-[1.25rem] italic text-ivory/75">
             {t("No wishes yet. Be the first to write one!")}
           </p>
-        ) : (
+        ) : !loadError ? (
           <>
             <div className="flex items-baseline justify-between gap-3 px-0.5">
               <p className="label label-gold">

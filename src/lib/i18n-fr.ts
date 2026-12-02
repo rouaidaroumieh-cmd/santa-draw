@@ -590,6 +590,7 @@ export const FR: Record<string, string> = {
   "Add a reaction": "Ajouter une réaction",
   "Tap to react — tap again to remove": "Touchez pour réagir — retouchez pour retirer",
   "No reactions yet.": "Pas encore de réactions.",
+  "We could not load the wish wall.": "Impossible de charger le mur des vœux.",
   "React to wishes with emojis — everyone sees who reacted.":
     "Réagissez aux vœux avec des emojis — tout le monde voit qui a réagi.",
   "Sending…": "Envoi…",
