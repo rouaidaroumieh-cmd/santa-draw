@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import WishReactions from "@/components/WishReactions";
+import { WISH_REACTOR_STORAGE_KEY, type WishReactionGroup } from "@/lib/wishes";
 import { useT } from "@/lib/language";
 import { useCampaign } from "@/lib/store";
 
@@ -9,6 +11,7 @@ interface Wish {
   author: string;
   message: string;
   createdAt: string;
+  reactions: WishReactionGroup[];
 }
 
 const REFRESH_MS = 30000;
@@ -29,17 +32,39 @@ export default function WishWall() {
       fetch("/api/wishes", { cache: "no-store" })
         .then((res) => (res.ok ? (res.json() as Promise<{ approved: Wish[] }>) : null))
         .then((data) => {
-          if (data) setWishes(data.approved);
+          if (data) setWishes(data.approved.map((w) => ({ ...w, reactions: w.reactions ?? [] })));
         })
         .catch(() => undefined),
     [],
   );
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(WISH_REACTOR_STORAGE_KEY);
+      if (saved && names.some((n) => n.toLowerCase() === saved.toLowerCase())) setAuthor(saved);
+    } catch {
+      /* private browsing */
+    }
+  }, [names]);
+
+  useEffect(() => {
     void loadWishes();
     const timer = setInterval(() => void loadWishes(), REFRESH_MS);
     return () => clearInterval(timer);
   }, [loadWishes]);
+
+  useEffect(() => {
+    if (!author) return;
+    try {
+      localStorage.setItem(WISH_REACTOR_STORAGE_KEY, author);
+    } catch {
+      /* ignore */
+    }
+  }, [author]);
+
+  const updateWishReactions = useCallback((wishId: string, reactions: WishReactionGroup[]) => {
+    setWishes((prev) => prev.map((w) => (w.id === wishId ? { ...w, reactions } : w)));
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -120,7 +145,10 @@ export default function WishWall() {
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[0.82rem] text-[#6E6A5E]">{t("Your wish appears on the wall straight away.")}</p>
+          <p className="text-[0.82rem] text-[#6E6A5E]">
+            {t("Your wish appears on the wall straight away.")}{" "}
+            {t("The same name is used when you react with emojis below.")}
+          </p>
           <button type="submit" className="btn btn-dark" disabled={sending}>
             {sending ? t("Sending…") : t("Send my wish")}
           </button>
@@ -158,6 +186,15 @@ export default function WishWall() {
                       “{w.message}”
                     </p>
                     <p className="label mt-2.5 text-[#B08F4C]">— {w.author}</p>
+                    <WishReactions
+                      wishId={w.id}
+                      reactions={w.reactions ?? []}
+                      reactor={author}
+                      onReactionsChange={(reactions) => updateWishReactions(w.id, reactions)}
+                      onNeedReactor={() =>
+                        setNotice({ tone: "error", text: t("Pick your name above to react to a wish.") })
+                      }
+                    />
                   </article>
                 ))}
               </div>

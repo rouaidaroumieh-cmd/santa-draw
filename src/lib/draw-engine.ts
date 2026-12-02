@@ -30,6 +30,21 @@ export const PARTICIPANT_DEADLINES: Readonly<Record<string, string>> = {
   p01: "2026-12-16",
 };
 
+function appearancesUsed(remaining: ReadonlyMap<string, number>, id: string): number {
+  return SELECTIONS_PER_PARTICIPANT - (remaining.get(id) ?? 0);
+}
+
+/** Lowest draw count among participants who still have selections left. */
+function fairnessMinUsed(remaining: ReadonlyMap<string, number>, participantIds: readonly string[]): number {
+  let min = SELECTIONS_PER_PARTICIPANT;
+  for (const id of participantIds) {
+    const left = remaining.get(id) ?? 0;
+    if (left <= 0) continue;
+    min = Math.min(min, appearancesUsed(remaining, id));
+  }
+  return min;
+}
+
 /* ------------------------------------------------------------------ */
 /* Schedule generation                                                 */
 /* ------------------------------------------------------------------ */
@@ -38,11 +53,9 @@ export const PARTICIPANT_DEADLINES: Readonly<Record<string, string>> = {
  * Builds a complete, valid, randomised schedule.
  *
  * Strategy: weighted greedy dealing with a restart-on-dead-end loop.
- * For every working day we pick the planned number of distinct participants that still have
- * selections left, strongly preferring those who did NOT appear on the
- * previous day(s) — this reduces back-to-back appearances without ever
- * compromising mathematical validity (the constraint set is re-checked at
- * the end by `validateSchedule`).
+ * Fairness: nobody is drawn for their (k+1)th time until every participant
+ * still in the pool has been drawn at least k times. Yann (p01) must finish
+ * all three draws on or before 2026-12-16 (`PARTICIPANT_DEADLINES`).
  */
 export function generateSchedule(participantIds: readonly string[]): DaySchedule[] {
   if (participantIds.length !== PARTICIPANT_COUNT) {
@@ -57,7 +70,9 @@ export function generateSchedule(participantIds: readonly string[]): DaySchedule
     const schedule = tryBuildSchedule(participantIds, dates);
     if (schedule) {
       const check = validateSchedule(schedule, participantIds);
-      if (check.ok && respectsDeadlines(schedule)) return schedule;
+      if (check.ok && respectsDeadlines(schedule) && respectsAppearanceFairness(schedule, participantIds)) {
+        return schedule;
+      }
     }
   }
   throw new Error("Could not build a valid schedule after 500 attempts.");
@@ -72,36 +87,64 @@ export function respectsDeadlines(schedule: DaySchedule[]): boolean {
   );
 }
 
-function tryBuildSchedule(
+function replayAppearanceFairness(
+  schedule: DaySchedule[],
   participantIds: readonly string[],
-  dates: readonly string[],
-): DaySchedule[] | null {
+  remaining: Map<string, number>,
+): boolean {
+  for (const day of schedule) {
+    for (const id of day.participantIds) {
+      const minUsed = fairnessMinUsed(remaining, participantIds);
+      if (appearancesUsed(remaining, id) !== minUsed) return false;
+      remaining.set(id, (remaining.get(id) ?? 0) - 1);
+    }
+  }
+  return true;
+}
+
+/** No one is drawn again while another participant still waits for an earlier appearance. */
+export function respectsAppearanceFairness(
+  schedule: DaySchedule[],
+  participantIds: readonly string[],
+): boolean {
   const remaining = new Map<string, number>();
   for (const id of participantIds) remaining.set(id, SELECTIONS_PER_PARTICIPANT);
+  return replayAppearanceFairness(schedule, participantIds, remaining);
+}
 
+type BuildState = {
+  remaining: Map<string, number>;
+  recent: Set<string>;
+};
+
+function buildScheduleSegment(
+  participantIds: readonly string[],
+  dates: readonly string[],
+  state: BuildState,
+): DaySchedule[] | null {
+  const { remaining, recent } = state;
   const schedule: DaySchedule[] = [];
-  const recent = new Set<string>(); // participants used on the previous day
 
   for (const date of dates) {
     const picked: string[] = [];
     const usedToday = new Set<string>();
 
     for (let slot = 0; slot < winnersOn(date); slot++) {
+      const minUsed = fairnessMinUsed(remaining, participantIds);
       const pool: string[] = [];
       const weights: number[] = [];
       for (const id of participantIds) {
         const left = remaining.get(id) ?? 0;
         if (left <= 0 || usedToday.has(id)) continue;
+        if (appearancesUsed(remaining, id) !== minUsed) continue;
         const deadline = PARTICIPANT_DEADLINES[id];
         if (deadline !== undefined && date > deadline) continue;
         pool.push(id);
-        // Prefer participants who are far from their next forced appearance:
-        // more remaining selections = more scheduling freedom.
         let w = left * left;
-        if (recent.has(id)) w *= 0.12; // discourage consecutive-day repeats
+        if (recent.has(id)) w *= 0.12;
         weights.push(w);
       }
-      if (pool.length === 0) return null; // dead end → restart
+      if (pool.length === 0) return null;
 
       const chosen = weightedPick(pool, weights);
       if (!chosen) return null;
@@ -115,11 +158,72 @@ function tryBuildSchedule(
     schedule.push({ date, participantIds: picked });
   }
 
-  // Every selection must be spent — otherwise the schedule is not balanced.
+  return schedule;
+}
+
+function tryBuildSchedule(
+  participantIds: readonly string[],
+  dates: readonly string[],
+): DaySchedule[] | null {
+  const state: BuildState = {
+    remaining: new Map(participantIds.map((id) => [id, SELECTIONS_PER_PARTICIPANT])),
+    recent: new Set(),
+  };
+  const schedule = buildScheduleSegment(participantIds, dates, state);
+  if (!schedule) return null;
   for (const id of participantIds) {
-    if ((remaining.get(id) ?? 0) !== 0) return null;
+    if ((state.remaining.get(id) ?? 0) !== 0) return null;
   }
   return schedule;
+}
+
+/**
+ * Locked draws are sacred: revealed days come only from `results` in the database
+ * (never from a new random roll). Only unrevealed days are rebuilt.
+ */
+export function repairScheduleTail(
+  participantIds: readonly string[],
+  schedule: DaySchedule[],
+  results: Record<string, { participantIds: string[] }>,
+): DaySchedule[] | null {
+  const dates = getEligibleDates();
+  const revealed = new Set(Object.keys(results));
+  const prefix: DaySchedule[] = [];
+  const state: BuildState = {
+    remaining: new Map(participantIds.map((id) => [id, SELECTIONS_PER_PARTICIPANT])),
+    recent: new Set(),
+  };
+
+  for (const date of dates) {
+    if (!revealed.has(date)) break;
+    const fromResult = results[date]?.participantIds;
+    if (!fromResult) return null;
+    const ids = fromResult;
+    if (!ids || ids.length !== winnersOn(date)) return null;
+    for (const id of ids) {
+      if (!participantIds.includes(id)) return null;
+      const left = state.remaining.get(id) ?? 0;
+      if (left <= 0) return null;
+      state.remaining.set(id, left - 1);
+    }
+    state.recent.clear();
+    for (const id of ids) state.recent.add(id);
+    prefix.push({ date, participantIds: [...ids] });
+  }
+
+  const suffixDates = dates.filter((d) => !revealed.has(d));
+  const suffix = buildScheduleSegment(participantIds, suffixDates, state);
+  if (!suffix) return null;
+  for (const id of participantIds) {
+    if ((state.remaining.get(id) ?? 0) !== 0) return null;
+  }
+
+  const combined = [...prefix, ...suffix];
+  const check = validateSchedule(combined, participantIds);
+  if (!check.ok || !respectsDeadlines(combined)) return null;
+  const remainingAfterPrefix = new Map(state.remaining);
+  if (!replayAppearanceFairness(suffix, participantIds, remainingAfterPrefix)) return null;
+  return combined;
 }
 
 /* ------------------------------------------------------------------ */

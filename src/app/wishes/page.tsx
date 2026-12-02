@@ -24,7 +24,8 @@ export default function WishesPage() {
             <span className="block text-gold">{t("Wishes")}</span>
           </h1>
           <p className="mt-6 max-w-[560px] font-display text-[1.15rem] italic leading-relaxed text-ivory/80">
-            {t("Leave a wish for the whole office — and read what everyone else wrote.")}
+            {t("Leave a wish for the whole office — and read what everyone else wrote.")}{" "}
+            {t("React to wishes with emojis — everyone sees who reacted.")}
           </p>
         </div>
       </section>

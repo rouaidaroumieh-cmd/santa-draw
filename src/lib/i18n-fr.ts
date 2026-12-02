@@ -584,6 +584,14 @@ export const FR: Record<string, string> = {
   "Please choose a name from the participant list.": "Choisissez un prénom dans la liste des participants.",
   "Your wish ({count}/200)": "Votre vœu ({count}/200)",
   "Your wish appears on the wall straight away.": "Votre vœu apparaît sur le mur immédiatement.",
+  "The same name is used when you react with emojis below.":
+    "Le même prénom sert pour réagir avec les emojis en dessous.",
+  "Pick your name above to react to a wish.": "Choisissez votre prénom ci-dessus pour réagir à un vœu.",
+  "Add a reaction": "Ajouter une réaction",
+  "Tap to react — tap again to remove": "Touchez pour réagir — retouchez pour retirer",
+  "No reactions yet.": "Pas encore de réactions.",
+  "React to wishes with emojis — everyone sees who reacted.":
+    "Réagissez aux vœux avec des emojis — tout le monde voit qui a réagi.",
   "Sending…": "Envoi…",
   "Send my wish": "Envoyer mon vœu",
   "No wishes yet. Be the first to write one!": "Pas encore de vœux. Soyez le premier à en écrire un !",

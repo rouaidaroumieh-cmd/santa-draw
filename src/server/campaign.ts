@@ -12,7 +12,14 @@ import {
 } from "@/lib/backup";
 import { isEligibleDate } from "@/lib/dates";
 import { DEV_MODE } from "@/lib/dev-mode";
-import { generateSchedule, respectsDeadlines, validateSchedule, validateSelection } from "@/lib/draw-engine";
+import {
+  generateSchedule,
+  repairScheduleTail,
+  respectsAppearanceFairness,
+  respectsDeadlines,
+  validateSchedule,
+  validateSelection,
+} from "@/lib/draw-engine";
 import {
   CAMPAIGN_ID,
   DATA_VERSION,
@@ -131,16 +138,33 @@ async function repairDraft(db: Executor, config: CampaignConfig): Promise<Campai
   const namesOutdated =
     config.participants.length === PARTICIPANT_NAMES.length &&
     config.participants.every((p) => /^Participant \d{2}$/.test(p.name));
-  const scheduleOutdated = !validateSchedule(config.schedule, ids).ok || !respectsDeadlines(config.schedule);
+  const structural = validateSchedule(config.schedule, ids);
+  const scheduleOutdated =
+    !structural.ok ||
+    !respectsDeadlines(config.schedule) ||
+    !respectsAppearanceFairness(config.schedule, ids);
   if (!namesOutdated && !scheduleOutdated) return config;
-  if (await isLocked(db)) return config;
+
+  const locked = await isLocked(db);
+  let schedule = config.schedule;
+  if (scheduleOutdated) {
+    if (locked) {
+      // Revealed days: only what is already in draw_results — never redrawn.
+      const results = await loadResults(db);
+      const repaired = repairScheduleTail(ids, config.schedule, results);
+      if (!repaired) return config;
+      schedule = repaired;
+    } else {
+      schedule = generateSchedule(ids);
+    }
+  }
 
   const next: CampaignConfig = {
     ...config,
     participants: namesOutdated
       ? config.participants.map((p, i) => ({ ...p, name: PARTICIPANT_NAMES[i], role: "Employee" }))
       : config.participants,
-    schedule: scheduleOutdated ? generateSchedule(ids) : config.schedule,
+    schedule,
   };
   await saveConfig(db, next);
   return next;
@@ -353,6 +377,9 @@ export async function regenerateSchedule(): Promise<Outcome<{ state: CampaignSta
   const schedule = generateSchedule(participantIds);
   const check = validateSchedule(schedule, participantIds);
   if (!check.ok) return fail(check.errors[0], 500);
+  if (!respectsAppearanceFairness(schedule, participantIds)) {
+    return fail("The new schedule failed the appearance-fairness check.", 500);
+  }
   await saveConfig(db, { ...config, schedule, status: "draft" });
   return stateOutcome(db);
 }

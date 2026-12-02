@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Overline } from "@/components/Chrome";
+import { type WishReactionGroup } from "@/lib/wishes";
 import { useT } from "@/lib/language";
 
 interface Wish {
   id: string;
   author: string;
   message: string;
+  reactions?: WishReactionGroup[];
 }
 
 const PREVIEW_COUNT = 3;
@@ -51,6 +53,16 @@ export default function WishPreview() {
                     “{w.message}”
                   </p>
                   <p className="label mt-3 text-[#B08F4C]">— {w.author}</p>
+                  {w.reactions && w.reactions.length > 0 ? (
+                    <ul className="mt-3 flex flex-col gap-1 text-[0.8rem] text-[#4A463C]">
+                      {w.reactions.map((group) => (
+                        <li key={group.emoji} className="flex flex-wrap items-baseline gap-x-2">
+                          <span aria-hidden>{group.emoji}</span>
+                          <span className="capitalize">{group.names.join(" · ")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </article>
               ))
             )}

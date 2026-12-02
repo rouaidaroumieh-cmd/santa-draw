@@ -30,6 +30,19 @@ export const wishes = pgTable("wishes", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const wishReactions = pgTable(
+  "wish_reactions",
+  {
+    wishId: uuid("wish_id")
+      .notNull()
+      .references(() => wishes.id, { onDelete: "cascade" }),
+    reactorName: text("reactor_name").notNull(),
+    emoji: text("emoji").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.wishId, table.reactorName, table.emoji] })],
+);
+
 export const photos = pgTable(
   "photos",
   {

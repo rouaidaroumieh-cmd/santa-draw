@@ -1,6 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
-import { wishes } from "@/db/schema";
+import { wishReactions, wishes } from "@/db/schema";
+import { isWishReactionEmoji, type WishReactionEmoji, type WishReactionGroup, WISH_REACTION_EMOJIS } from "@/lib/wishes";
 import { listParticipantNames, ROW_ID, type Outcome } from "./campaign";
 
 const MAX_AUTHOR = 40;
@@ -13,12 +14,59 @@ export interface Wish {
   author: string;
   message: string;
   createdAt: string;
+  reactions: WishReactionGroup[];
 }
 
 type WishRow = typeof wishes.$inferSelect;
 
-function toWish(row: WishRow): Wish {
-  return { id: row.id, author: row.author, message: row.message, createdAt: row.createdAt.toISOString() };
+function groupReactions(
+  rows: { wishId: string; reactorName: string; emoji: string }[],
+): Map<string, WishReactionGroup[]> {
+  const byWish = new Map<string, Map<string, string[]>>();
+  for (const row of rows) {
+    if (!isWishReactionEmoji(row.emoji)) continue;
+    let emojis = byWish.get(row.wishId);
+    if (!emojis) {
+      emojis = new Map();
+      byWish.set(row.wishId, emojis);
+    }
+    const list = emojis.get(row.emoji) ?? [];
+    list.push(row.reactorName);
+    emojis.set(row.emoji, list);
+  }
+  const out = new Map<string, WishReactionGroup[]>();
+  for (const [wishId, emojis] of byWish) {
+    const groups: WishReactionGroup[] = [];
+    for (const emoji of WISH_REACTION_EMOJIS) {
+      const names = emojis.get(emoji);
+      if (names?.length) groups.push({ emoji, names: [...names].sort((a, b) => a.localeCompare(b)) });
+    }
+    out.set(wishId, groups);
+  }
+  return out;
+}
+
+async function reactionsForWishes(wishIds: string[]): Promise<Map<string, WishReactionGroup[]>> {
+  if (wishIds.length === 0) return new Map();
+  const rows = await getDb()
+    .select({
+      wishId: wishReactions.wishId,
+      reactorName: wishReactions.reactorName,
+      emoji: wishReactions.emoji,
+    })
+    .from(wishReactions)
+    .where(inArray(wishReactions.wishId, wishIds));
+  return groupReactions(rows);
+}
+
+function toWish(row: WishRow, reactions: WishReactionGroup[]): Wish {
+  return {
+    id: row.id,
+    author: row.author,
+    message: row.message,
+    createdAt: row.createdAt.toISOString(),
+    reactions,
+  };
 }
 
 function fail(error: string, status = 400): { ok: false; error: string; status: number } {
@@ -32,7 +80,61 @@ export async function approvedWishes(): Promise<Wish[]> {
     .where(and(eq(wishes.campaignId, ROW_ID), eq(wishes.approved, true)))
     .orderBy(desc(wishes.createdAt))
     .limit(MAX_LIST);
-  return rows.map(toWish);
+  const reactionMap = await reactionsForWishes(rows.map((r) => r.id));
+  return rows.map((row) => toWish(row, reactionMap.get(row.id) ?? []));
+}
+
+export async function toggleWishReaction(
+  wishId: unknown,
+  reactor: unknown,
+  emoji: unknown,
+): Promise<Outcome & { reactions?: WishReactionGroup[] }> {
+  if (typeof wishId !== "string" || !UUID.test(wishId)) return fail("Unknown wish.", 404);
+  if (typeof reactor !== "string" || typeof emoji !== "string") return fail("Please choose your name and a reaction.");
+  const name = reactor.trim();
+  if (!name) return fail("Please choose your name from the participant list.");
+  if (!isWishReactionEmoji(emoji)) return fail("Pick one of the festive reactions.");
+
+  const names = await listParticipantNames();
+  const known = names.find((n) => n.trim().toLowerCase() === name.toLowerCase());
+  if (!known) return fail("Please choose a name from the participant list.");
+
+  const db = getDb();
+  const wish = await db
+    .select({ id: wishes.id })
+    .from(wishes)
+    .where(and(eq(wishes.id, wishId), eq(wishes.campaignId, ROW_ID), eq(wishes.approved, true)))
+    .limit(1);
+  if (!wish[0]) return fail("Unknown wish.", 404);
+
+  const existing = await db
+    .select({ wishId: wishReactions.wishId })
+    .from(wishReactions)
+    .where(
+      and(
+        eq(wishReactions.wishId, wishId),
+        eq(wishReactions.reactorName, known),
+        eq(wishReactions.emoji, emoji),
+      ),
+    )
+    .limit(1);
+
+  if (existing[0]) {
+    await db
+      .delete(wishReactions)
+      .where(
+        and(
+          eq(wishReactions.wishId, wishId),
+          eq(wishReactions.reactorName, known),
+          eq(wishReactions.emoji, emoji),
+        ),
+      );
+  } else {
+    await db.insert(wishReactions).values({ wishId, reactorName: known, emoji: emoji as WishReactionEmoji });
+  }
+
+  const reactionMap = await reactionsForWishes([wishId]);
+  return { ok: true, reactions: reactionMap.get(wishId) ?? [] };
 }
 
 export async function addWish(author: unknown, message: unknown): Promise<Outcome> {
