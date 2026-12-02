@@ -83,6 +83,41 @@ export default function SantaGuessesPage() {
                 {t("{count} of 20 published ballots", { count: results.finishedCount })}
               </p>
 
+              {results.officialLocked && results.leaderboard && results.leaderboard.length > 0 ? (
+                <div className="mt-10">
+                  <Overline>{t("Guess the Santas — scoreboard")}</Overline>
+                  <p className="mt-3 text-[0.88rem] text-ivory/60">
+                    {t("Ranked by correct pairings vs the official list ({count} truths).", {
+                      count: results.officialPairCount ?? 0,
+                    })}
+                  </p>
+                  <ol className="mt-5 flex flex-col gap-2">
+                    {results.leaderboard.map((row) => (
+                      <li
+                        key={row.name}
+                        className="paper gold-frame flex flex-wrap items-center justify-between gap-3 px-4 py-3 capitalize"
+                        style={{ borderRadius: 2 }}
+                      >
+                        <div className="flex items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={row.photo} alt="" className="h-10 w-10 rounded-full object-cover" />
+                          <span className="text-[1.05rem] text-[#173D32]" style={{ fontWeight: 600 }}>
+                            <span className="tabular text-[#B08F4C]">#{row.rank}</span> {row.name}
+                          </span>
+                        </div>
+                        <span className="text-[0.9rem] text-[#4A463C]">
+                          {t("{correct} correct of {attempted}", { correct: row.correct, attempted: row.attempted })}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : results.officialLocked ? (
+                <p className="mt-8 text-[0.9rem] text-ivory/55">
+                  {t("Official answers are locked, but nobody has published guesses yet.")}
+                </p>
+              ) : null}
+
               {results.pairTally.length > 0 ? (
                 <div className="mt-10">
                   <Overline>{t("Most popular pairings")}</Overline>

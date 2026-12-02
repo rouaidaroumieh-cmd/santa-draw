@@ -11,7 +11,12 @@ import {
   startCampaign,
   updateSettings,
 } from "@/server/campaign";
-import { clearAllFunLabEntries, clearFunLabVoter } from "@/server/fun-lab";
+import { clearAllFunLabEntries, clearFunLabVoter, getSantaGuessOfficialAdminPayload } from "@/server/fun-lab";
+import {
+  lockSantaGuessOfficial,
+  setSantaGuessOfficialPairs,
+  unlockSantaGuessOfficial,
+} from "@/server/santa-guess-official";
 import { isFunLabGame, isFunLabName } from "@/lib/fun-lab-roster";
 import { allParticipantNotes, deleteParticipantNote } from "@/server/participant-notes";
 import { deleteWish } from "@/server/wishes";
@@ -79,6 +84,14 @@ function run(action: string, body: Record<string, unknown>): Promise<ActionResul
       return deleteParticipantNote(body.subjectId, body.authorName);
     case "listParticipantNotes":
       return allParticipantNotes().then((notes) => ({ ok: true as const, notes }));
+    case "getSantaGuessOfficial":
+      return getSantaGuessOfficialAdminPayload();
+    case "setSantaGuessOfficial":
+      return setSantaGuessOfficialPairs(body.pairs);
+    case "lockSantaGuessOfficial":
+      return lockSantaGuessOfficial();
+    case "unlockSantaGuessOfficial":
+      return unlockSantaGuessOfficial();
     default:
       return null;
   }

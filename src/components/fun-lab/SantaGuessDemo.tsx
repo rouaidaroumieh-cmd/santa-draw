@@ -8,6 +8,7 @@ import {
   MAX_SANTA_GUESSES,
   SANTA_GUESS_PUBLIC_PAGE_OPEN,
   SANTA_GUESS_SUBMIT_UNTIL,
+  isSantaGuessParticipant,
   usedRecipientNames,
   usedSantaNames,
 } from "@/lib/santa-guess";
@@ -32,11 +33,17 @@ export default function SantaGuessDemo() {
   const takenRecipient = useMemo(() => usedRecipientNames(ballot.guesses), [ballot.guesses]);
 
   const santaChoices = useMemo(
-    () => FUN_LAB_ROSTER.filter((p) => !takenSanta.has(p.name) && p.name !== recipient),
+    () =>
+      FUN_LAB_ROSTER.filter(
+        (p) => isSantaGuessParticipant(p.name) && !takenSanta.has(p.name) && p.name !== recipient,
+      ),
     [takenSanta, recipient],
   );
   const recipientChoices = useMemo(
-    () => FUN_LAB_ROSTER.filter((p) => !takenRecipient.has(p.name) && p.name !== santa),
+    () =>
+      FUN_LAB_ROSTER.filter(
+        (p) => isSantaGuessParticipant(p.name) && !takenRecipient.has(p.name) && p.name !== santa,
+      ),
     [takenRecipient, santa],
   );
 
@@ -49,6 +56,7 @@ export default function SantaGuessDemo() {
     if (!canEdit || busy) return;
     if (!isFunLabName(santa) || !isFunLabName(recipient)) return;
     if (santa === recipient) return;
+    if (!isSantaGuessParticipant(santa) || !isSantaGuessParticipant(recipient)) return;
     if (takenSanta.has(santa) || takenRecipient.has(recipient)) return;
     if (ballot.guesses.length >= MAX_SANTA_GUESSES) return;
     const key = `${santa}\0${recipient}`;

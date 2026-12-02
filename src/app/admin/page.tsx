@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Avatar from "@/components/Avatar";
+import SantaGuessOfficialAdmin from "@/components/admin/SantaGuessOfficialAdmin";
 import DailyDraw from "@/components/DailyDraw";
 import Dialog from "@/components/Dialog";
 import { Overline, PageShell } from "@/components/Chrome";
@@ -624,6 +625,8 @@ export default function AdminPage() {
               </p>
             </div>
           </div>
+
+          <SantaGuessOfficialAdmin />
 
           {/* ---- Reset ----------------------------------------------- */}
           <div>

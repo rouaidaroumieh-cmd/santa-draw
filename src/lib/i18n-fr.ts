@@ -770,6 +770,28 @@ export const FR: Record<string, string> = {
     "Indices pour les Secret Santa sur la page Participants. Supprimez toute entrée qui ne doit pas rester visible.",
   "No participant notes yet.": "Pas encore de notes participants.",
   "Could not remove the note.": "Impossible de supprimer la note.",
+
+  "Secret Santa — official answers": "Secret Santa — réponses officielles",
+  "Enter the real giver → receiver pairings. When you lock, the Fun Lab page ranks colleagues by how many correct guesses they made.":
+    "Saisissez les vraies paires donneur → destinataire. Au verrouillage, la page Fun Lab classe les collègues selon le nombre de bonnes devinettes.",
+  "Locked — {count} official pairings": "Verrouillé — {count} paire(s) officielle(s)",
+  "Draft — not visible on the public scoreboard yet.":
+    "Brouillon — pas encore visible sur le tableau public.",
+  "No official pairings yet.": "Pas encore de paires officielles.",
+  "Lock the official Secret Santa list? Scores will be published on the public page.":
+    "Verrouiller la liste officielle ? Les scores seront publiés sur la page publique.",
+  "Unlock official answers? Colleagues will no longer see the scoreboard.":
+    "Déverrouiller les réponses ? Le classement ne sera plus visible.",
+  "Unlock to edit": "Déverrouiller pour modifier",
+  "Lock official answers": "Verrouiller les réponses officielles",
+  "Scoreboard (published when wall is open)": "Classement (publié quand le mur est ouvert)",
+  "Scoreboard preview": "Aperçu du classement",
+  "{correct} correct of {attempted}": "{correct} bonne(s) sur {attempted}",
+  "Guess the Santas — scoreboard": "Devinettes Santa — classement",
+  "Ranked by correct pairings vs the official list ({count} truths).":
+    "Classé par paires correctes par rapport à la liste officielle ({count} vérités).",
+  "Official answers are locked, but nobody has published guesses yet.":
+    "Les réponses officielles sont verrouillées, mais personne n’a encore publié de devinettes.",
   "Meet the participants": "Les participants",
   "Twenty colleagues,": "Vingt collègues,",
   "three chances each": "trois chances chacun",

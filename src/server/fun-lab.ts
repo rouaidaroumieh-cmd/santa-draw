@@ -37,12 +37,14 @@ import {
   isRiddleAnswerCorrect,
 } from "@/server/daily-engagement";
 import {
+  isSantaGuessParticipant,
   MAX_SANTA_GUESSES,
   SANTA_GUESS_PUBLIC_PAGE_OPEN,
   SANTA_GUESS_SUBMIT_UNTIL,
   type SantaGuessBallot,
   type SantaGuessPublicResults,
 } from "@/lib/santa-guess";
+import { getSantaGuessOfficial, scoreSantaGuessBallots } from "@/server/santa-guess-official";
 
 const HIGHER_SCORE_GAMES = [
   "guess-elf",
@@ -599,6 +601,7 @@ function asSantaGuessBallot(value: unknown): SantaGuessBallot {
     const santa = typeof row.santa === "string" ? row.santa.trim().toLowerCase() : "";
     const recipient = typeof row.recipient === "string" ? row.recipient.trim().toLowerCase() : "";
     if (!isFunLabName(santa) || !isFunLabName(recipient) || santa === recipient) continue;
+    if (!isSantaGuessParticipant(santa) || !isSantaGuessParticipant(recipient)) continue;
     if (usedSanta.has(santa) || usedRecipient.has(recipient)) continue;
     const key = `${santa}\0${recipient}`;
     if (seenPairs.has(key)) continue;
@@ -648,11 +651,36 @@ export async function loadSantaGuessPublicResults(): Promise<SantaGuessPublicRes
     })
     .sort((a, b) => b.count - a.count);
 
+  const official = await getSantaGuessOfficial();
+  const officialLocked = Boolean(official?.locked);
+  const leaderboard =
+    officialLocked && official
+      ? scoreSantaGuessBallots(state.santaGuess, official.pairs, rosterPhoto)
+      : undefined;
+
   return {
     guessers,
     finishedCount: guessers.length,
     pairTally,
+    officialLocked,
+    leaderboard,
+    officialPairCount: officialLocked ? official?.pairs.length : undefined,
   };
+}
+
+/** Organiser: official answer key + live scoreboard preview. */
+export async function getSantaGuessOfficialAdminPayload(): Promise<{
+  ok: true;
+  official: Awaited<ReturnType<typeof getSantaGuessOfficial>>;
+  leaderboard: ReturnType<typeof scoreSantaGuessBallots>;
+}> {
+  const official = await getSantaGuessOfficial();
+  const state = await loadFunLabState(null);
+  const leaderboard =
+    official && official.pairs.length > 0
+      ? scoreSantaGuessBallots(state.santaGuess, official.pairs, rosterPhoto)
+      : [];
+  return { ok: true, official, leaderboard };
 }
 
 /** Aggregated Fun Lab results for the public home widgets (no voter identities). */

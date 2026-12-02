@@ -2,6 +2,18 @@
 
 import type { FunLabName } from "@/lib/fun-lab-roster";
 
+/** Not in the Secret Santa exchange (still in the calendar lucky draw / Fun Lab roster). */
+export const SANTA_GUESS_EXCLUDED: readonly FunLabName[] = ["yara mezher", "elia"];
+
+export function isSantaGuessParticipant(name: string): boolean {
+  return !(SANTA_GUESS_EXCLUDED as readonly string[]).includes(name);
+}
+
+/** @deprecated use isSantaGuessParticipant */
+export function isSantaGuessGiver(name: string): boolean {
+  return isSantaGuessParticipant(name);
+}
+
 /** Last campaign day to add or edit guesses in Fun Lab (inclusive). */
 export const SANTA_GUESS_SUBMIT_UNTIL = "2026-12-19";
 /** Public wall + menu link from this date. */
@@ -46,6 +58,14 @@ export type SantaGuessPublicRow = {
   finished: boolean;
 };
 
+export type SantaGuessLeaderboardRow = {
+  name: string;
+  photo: string;
+  correct: number;
+  attempted: number;
+  rank: number;
+};
+
 export type SantaGuessPublicResults = {
   /** Finished ballots only — shown on the public results page. */
   guessers: SantaGuessPublicRow[];
@@ -55,4 +75,9 @@ export type SantaGuessPublicResults = {
   pairTally: { santa: string; recipient: string; count: number }[];
   locked?: boolean;
   opensOn?: string;
+  /** True when organiser locked the official answer key. */
+  officialLocked?: boolean;
+  /** Shown after official lock (and when the public wall is open). */
+  leaderboard?: SantaGuessLeaderboardRow[];
+  officialPairCount?: number;
 };

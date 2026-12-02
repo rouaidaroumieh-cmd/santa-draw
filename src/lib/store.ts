@@ -293,6 +293,46 @@ export async function listParticipantNotesAdmin(): Promise<
   return res.ok ? { ok: true, notes: res.notes } : { ok: false, error: res.error };
 }
 
+export async function fetchSantaGuessOfficialAdmin(): Promise<
+  | {
+      ok: true;
+      official: { pairs: { santa: string; recipient: string }[]; locked: boolean; lockedAt?: string } | null;
+      leaderboard: {
+        name: string;
+        photo: string;
+        correct: number;
+        attempted: number;
+        rank: number;
+      }[];
+    }
+  | { ok: false; error: string }
+> {
+  const res = await adminCall<{
+    official: { pairs: { santa: string; recipient: string }[]; locked: boolean; lockedAt?: string } | null;
+    leaderboard: { name: string; photo: string; correct: number; attempted: number; rank: number }[];
+  }>({ action: "getSantaGuessOfficial" }, false);
+  return res.ok
+    ? { ok: true, official: res.official, leaderboard: res.leaderboard }
+    : { ok: false, error: res.error };
+}
+
+export async function saveSantaGuessOfficial(
+  pairs: { santa: string; recipient: string }[],
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await adminCall({ action: "setSantaGuessOfficial", pairs }, false);
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
+export async function lockSantaGuessOfficial(): Promise<{ ok: boolean; error?: string }> {
+  const res = await adminCall({ action: "lockSantaGuessOfficial" }, false);
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
+export async function unlockSantaGuessOfficial(): Promise<{ ok: boolean; error?: string }> {
+  const res = await adminCall({ action: "unlockSantaGuessOfficial" }, false);
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
 export async function getBackup(): Promise<BackupFile | null> {
   const res = await adminCall<{ backup: BackupFile }>({ action: "exportBackup" });
   return res.ok ? res.backup : null;

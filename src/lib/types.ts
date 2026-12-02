@@ -36,6 +36,13 @@ export interface Settings {
   manualDate: string | null;
 }
 
+/** Official Secret Santa pairings (organiser) — used to score Fun Lab guesses after lock. */
+export interface SantaGuessOfficial {
+  pairs: { santa: string; recipient: string }[];
+  locked: boolean;
+  lockedAt?: string;
+}
+
 /** Everything stored in the `campaigns` table, besides results and photos. */
 export interface CampaignConfig {
   createdAt: string;
@@ -44,6 +51,7 @@ export interface CampaignConfig {
   participants: Participant[];
   schedule: DaySchedule[];
   settings: Settings;
+  santaGuessOfficial?: SantaGuessOfficial;
 }
 
 /** A schedule entry as seen by browsers: only how many winners, never who. */
