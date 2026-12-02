@@ -59,6 +59,10 @@ export default function WishReactions({
         <p className="text-[0.8rem] text-[#6E6A5E]">{t("Unlock with your PIN above to add a reaction.")}</p>
       )}
 
+      <p className={`text-[#6E6A5E] ${compact ? "text-[0.72rem]" : "text-[0.76rem]"}`}>
+        {t("Love it · laugh · money bag · flying cash · Christmas cheer — or broken heart, thumbs down, or angry.")}
+      </p>
+
       {sessionName ? (
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("Add a reaction")}>
           {WISH_REACTION_EMOJIS.map((emoji) => {

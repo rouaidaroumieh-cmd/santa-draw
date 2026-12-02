@@ -598,6 +598,14 @@ export const FR: Record<string, string> = {
   "Signed in for reactions as": "Connecté·e pour les réactions en tant que",
   "Reacting as": "Vous réagissez en tant que",
   "Who reacted": "Qui a réagi",
+  "Love it · thumbs up · Christmas cheer — or broken heart and thumbs down if you disagree.":
+    "J’adore · pouce en haut · esprit Noël — ou cœur brisé et pouce en bas si vous n’êtes pas d’accord.",
+  "Love it · laugh · Christmas cheer — or broken heart, thumbs down, or angry if you disagree.":
+    "J’adore · rire · esprit Noël — ou cœur brisé, pouce en bas ou colère si vous n’êtes pas d’accord.",
+  "Love it · laugh · money · Christmas cheer — or broken heart, thumbs down, or angry if you disagree.":
+    "J’adore · rire · billets · esprit Noël — ou cœur brisé, pouce en bas ou colère si vous n’êtes pas d’accord.",
+  "Love it · laugh · money bag · flying cash · Christmas cheer — or broken heart, thumbs down, or angry.":
+    "J’adore · rire · sac d’argent · billets qui s’envolent · esprit Noël — ou cœur brisé, pouce en bas ou colère.",
   "React to wishes with emojis — everyone sees who reacted.":
     "Réagissez aux vœux avec des emojis — tout le monde voit qui a réagi.",
   "React with emojis after your PIN — everyone sees who picked which emoji.":

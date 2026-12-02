@@ -1,6 +1,6 @@
 /** Festive reactions on the wish wall — one toggle per (wish, person, emoji). */
 
-export const WISH_REACTION_EMOJIS = ["❤️", "🎄", "⭐", "🎅", "🎁", "✨"] as const;
+export const WISH_REACTION_EMOJIS = ["❤️", "👍", "🎄", "🎁", "💰", "💸", "😂", "💔", "👎", "😠"] as const;
 export type WishReactionEmoji = (typeof WISH_REACTION_EMOJIS)[number];
 
 export function isWishReactionEmoji(value: string): value is WishReactionEmoji {
