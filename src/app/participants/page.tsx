@@ -80,7 +80,7 @@ export default function ParticipantsPage() {
                     )}
               </p>
               <p className="mt-2 text-[0.88rem] text-ivory/55">
-                {t("Tap a card to read what others wrote about them.")}
+                {t("Tap a card to see hints colleagues left to help their Secret Santa.")}
               </p>
 
               <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -98,6 +98,11 @@ export default function ParticipantsPage() {
                 ))}
               </div>
 
+              <ParticipantAddNoteSection
+                state={state}
+                stats={stats}
+                onSaved={() => setNotesRefreshKey((k) => k + 1)}
+              />
             </div>
 
             <aside className="lg:sticky lg:top-28">

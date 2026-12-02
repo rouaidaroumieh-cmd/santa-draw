@@ -275,6 +275,24 @@ export async function removeWish(id: string): Promise<{ ok: boolean; error?: str
   return res.ok ? { ok: true } : { ok: false, error: res.error };
 }
 
+export async function removeParticipantNote(
+  subjectId: string,
+  authorName: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await adminCall({ action: "deleteParticipantNote", subjectId, authorName }, false);
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
+export async function listParticipantNotesAdmin(): Promise<
+  { ok: true; notes: { subjectId: string; authorName: string; message: string; updatedAt: string }[] } | { ok: false; error: string }
+> {
+  const res = await adminCall<{ notes: { subjectId: string; authorName: string; message: string; updatedAt: string }[] }>(
+    { action: "listParticipantNotes" },
+    false,
+  );
+  return res.ok ? { ok: true, notes: res.notes } : { ok: false, error: res.error };
+}
+
 export async function getBackup(): Promise<BackupFile | null> {
   const res = await adminCall<{ backup: BackupFile }>({ action: "exportBackup" });
   return res.ok ? res.backup : null;

@@ -67,6 +67,12 @@
     color: var(--color-gold);
   }
 
+  /* Gold small-caps on cream paper fail contrast — use warm ink, keep gold rules elsewhere */
+  .paper .label-gold,
+  .paper-dim .label-gold {
+    color: #5c4a1f;
+  }
+
   .rule {
     height: 1px;
     background: linear-gradient(

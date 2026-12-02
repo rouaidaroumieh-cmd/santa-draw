@@ -8,6 +8,7 @@ import type { ParticipantStat } from "@/lib/draw-engine";
 import { formatDateShort, ordinal } from "@/lib/dates";
 import type { Lang } from "@/lib/i18n";
 import { useLang, useT } from "@/lib/language";
+import { removeParticipantNote, useIsAdmin } from "@/lib/store";
 import type { CampaignState } from "@/lib/types";
 
 type Note = {
@@ -33,7 +34,9 @@ export default function ParticipantNotesDialog({
 }) {
   const t = useT();
   const lang: Lang = useLang();
+  const isAdmin = useIsAdmin();
   const [notes, setNotes] = useState<Note[]>([]);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   const loadNotes = useCallback(async (subjectId: string) => {
     const res = await fetch(`/api/participants/notes?subject=${encodeURIComponent(subjectId)}`, {
@@ -50,6 +53,18 @@ export default function ParticipantNotesDialog({
     }
     void loadNotes(selected.id);
   }, [open, selected, loadNotes, refreshKey]);
+
+  const removeNote = async (authorName: string) => {
+    if (!selected || removing) return;
+    setRemoving(authorName);
+    const res = await removeParticipantNote(selected.id, authorName);
+    if (!res.ok) {
+      /* keep dialog open; optional: could surface toast */
+    } else if (selected) {
+      await loadNotes(selected.id);
+    }
+    setRemoving(null);
+  };
 
   return (
     <Dialog
@@ -85,21 +100,33 @@ export default function ParticipantNotesDialog({
           </div>
 
           <div className="rule-solid pt-4">
-            <Overline>{t("What the team says")}</Overline>
+            <Overline>{t("What colleagues shared")}</Overline>
             {notes.length === 0 ? (
-              <p className="mt-3 text-[0.9rem] text-[#6E6A5E]">{t("No notes yet for this colleague.")}</p>
+              <p className="mt-3 text-[0.9rem] text-[#6E6A5E]">{t("No hints yet for this colleague.")}</p>
             ) : (
               <ul className="mt-3 flex max-h-[min(50vh,320px)] flex-col gap-3 overflow-y-auto pr-1">
                 {notes.map((note) => (
                   <li key={note.authorName} className="rounded-sm border border-[rgba(110,106,94,0.22)] bg-[rgba(255,252,245,0.65)] px-4 py-3">
-                    <p className="label text-[#B08F4C] capitalize">{note.authorName}</p>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="label text-[#173D32] capitalize">{note.authorName}</p>
+                      {isAdmin ? (
+                        <button
+                          type="button"
+                          className="label text-[0.65rem] text-[#7A1F2B] underline underline-offset-2 hover:text-[#A33444] disabled:opacity-50"
+                          disabled={removing === note.authorName}
+                          onClick={() => void removeNote(note.authorName)}
+                        >
+                          {t("Delete")}
+                        </button>
+                      ) : null}
+                    </div>
                     <p className="mt-1.5 text-[0.95rem] leading-relaxed text-[#173D32]">{note.message}</p>
                   </li>
                 ))}
               </ul>
             )}
             <p className="mt-3 text-[0.85rem] text-[#6E6A5E]">
-              {t("To add your own note, use the form at the bottom of the page.")}
+              {t("To add your own hint, use the form at the bottom of the page.")}
             </p>
           </div>
         </div>

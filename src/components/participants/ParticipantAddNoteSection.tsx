@@ -85,6 +85,8 @@ function AddNoteForm({
         return;
       }
       onSaved();
+      setSubjectId("");
+      setMessage("");
     } finally {
       setBusy(false);
     }
@@ -97,7 +99,7 @@ function AddNoteForm({
       ) : !name ? (
         <>
           <p className="mb-4 text-[0.9rem] leading-relaxed text-[#4A463C]">
-            {t("Sign in with your Fun Lab PIN to add a note about a colleague.")}
+            {t("Sign in with your Fun Lab PIN to share a hint about a colleague.")}
           </p>
           <FunLabLogin />
         </>
@@ -122,7 +124,7 @@ function AddNoteForm({
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="label text-[#6E6A5E]">{t("Your note")}</span>
+            <span className="label text-[#6E6A5E]">{t("Your hint")}</span>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -130,7 +132,7 @@ function AddNoteForm({
               rows={4}
               className="w-full border border-[rgba(23,61,50,0.25)] bg-white px-3 py-2 text-[#173D32]"
               style={{ borderRadius: 2 }}
-              placeholder={t("A Christmas memory, an inside joke, why they’re on the Nice List…")}
+              placeholder={t("Sizes, favourite treats, hobbies, things they’ve mentioned…")}
               required
             />
           </label>
@@ -165,18 +167,18 @@ export default function ParticipantAddNoteSection({
 }) {
   const t = useT();
   return (
-    <section className="border-t border-[rgba(214,181,109,0.22)] bg-[rgba(9,30,24,0.35)] px-5 py-14">
-      <div className="mx-auto max-w-[640px]">
-        <Overline>{t("Add a fun fact")}</Overline>
-        <p className="mt-3 text-[0.92rem] leading-relaxed text-ivory/70">
-          {t("Pick a colleague and write something nice or funny. Everyone can read it when they open that person’s card.")}
-        </p>
-        <div className="mt-6">
-          <FunLabProvider>
-            <AddNoteForm state={state} stats={stats} onSaved={onSaved} />
-          </FunLabProvider>
-        </div>
+    <div className="mt-14 border-t border-[rgba(214,181,109,0.22)] pt-14">
+      <Overline>{t("Help their Secret Santa")}</Overline>
+      <p className="mt-3 text-[0.92rem] leading-relaxed text-ivory/70">
+        {t(
+          "Pick a colleague and share something you know about them — tastes, hobbies, little details — so their Secret Santa can choose a better gift. Everyone can read it when they open that person’s card.",
+        )}
+      </p>
+      <div className="mt-6 w-full">
+        <FunLabProvider>
+          <AddNoteForm state={state} stats={stats} onSaved={onSaved} />
+        </FunLabProvider>
       </div>
-    </section>
+    </div>
   );
 }

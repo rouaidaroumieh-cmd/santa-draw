@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Avatar from "@/components/Avatar";
 import DailyDraw from "@/components/DailyDraw";
+import ParticipantNotesModeration from "@/components/participants/ParticipantNotesModeration";
 import WishModeration from "@/components/WishModeration";
 import Dialog from "@/components/Dialog";
 import { Overline, PageShell } from "@/components/Chrome";
@@ -284,6 +285,8 @@ export default function AdminPage() {
           </div>
 
           <WishModeration />
+
+          <ParticipantNotesModeration state={state} />
 
           {/* ---- Participants --------------------------------------- */}
           <div>

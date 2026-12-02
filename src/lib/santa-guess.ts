@@ -9,6 +9,17 @@ export const SANTA_GUESS_PUBLIC_PAGE_OPEN = "2026-12-21";
 
 export const MAX_SANTA_GUESSES = 8;
 
+type GuessLike = { santa: string; recipient: string };
+
+/** Names already used as giver / receiver on this ballot. */
+export function usedSantaNames(guesses: readonly GuessLike[]): Set<string> {
+  return new Set(guesses.map((g) => g.santa));
+}
+
+export function usedRecipientNames(guesses: readonly GuessLike[]): Set<string> {
+  return new Set(guesses.map((g) => g.recipient));
+}
+
 export function isSantaGuessFunLabOpen(today: string): boolean {
   if (!today) return true;
   return today <= SANTA_GUESS_SUBMIT_UNTIL;

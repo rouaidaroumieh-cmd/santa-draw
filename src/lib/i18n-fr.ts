@@ -657,6 +657,8 @@ export const FR: Record<string, string> = {
     "Les devinettes Secret Santa sont closes — les envois se sont terminés le 19 décembre.",
   "Who do you think secretly gifts whom? Add up to eight pairings, then Finish — your ballot appears on the public guesses page.":
     "Qui offre secrètement à qui ? Ajoutez jusqu’à huit paires, puis Terminer — votre bulletin apparaît sur la page publique des devinettes.",
+  "Each person can only appear once as giver and once as receiver in your list.":
+    "Chaque prénom ne peut figurer qu’une fois comme Santa et qu’une fois comme destinataire dans votre liste.",
   "Add pairings like “X is Secret Santa for Y” (up to {max}). You can change your list until {submitDate}. Nobody else sees it before {wallDate}.":
     "Ajoutez des paires « X est Secret Santa de Y » (max. {max}). Vous pouvez modifier votre liste jusqu’au {submitDate}. Personne d’autre ne la voit avant le {wallDate}.",
   "Saved automatically — you can still edit until {date}.":
@@ -705,6 +707,8 @@ export const FR: Record<string, string> = {
   "Wish likes": "Likes sur les vœux",
   "Heart the wishes that warm the office.": "Cœur-likez les vœux qui réchauffent le bureau.",
 
+  "Tap a card to see hints colleagues left to help their Secret Santa.":
+    "Touchez une carte pour voir les indices laissés par les collègues pour aider le Secret Santa.",
   "Tap a card to read what others wrote about them.":
     "Touchez une carte pour lire ce que les autres ont écrit sur cette personne.",
   "Notes are not available yet — the database needs the latest schema (participant_notes).":
@@ -712,17 +716,27 @@ export const FR: Record<string, string> = {
   "Tap a colleague above to see what others have written about them.":
     "Touchez un collègue ci-dessus pour voir ce que les autres ont écrit sur lui.",
   "What the team says": "Ce que dit l’équipe",
+  "What colleagues shared": "Ce que les collègues ont partagé",
   "No notes yet for this colleague.": "Pas encore de notes pour ce collègue.",
+  "No hints yet for this colleague.": "Pas encore d’indice pour ce collègue.",
   "To add your own note, use the form at the bottom of the page.":
     "Pour ajouter votre note, utilisez le formulaire en bas de page.",
+  "To add your own hint, use the form at the bottom of the page.":
+    "Pour ajouter votre indice, utilisez le formulaire en bas de page.",
   "Add a fun fact": "Ajouter une anecdote",
+  "Help their Secret Santa": "Aider son Secret Santa",
+  "Pick a colleague and share something you know about them — tastes, hobbies, little details — so their Secret Santa can choose a better gift. Everyone can read it when they open that person’s card.":
+    "Choisissez un collègue et partagez ce que vous savez sur lui — goûts, hobbies, petits détails — pour aider son Secret Santa à mieux choisir un cadeau. Tout le monde peut lire en ouvrant sa carte.",
   "Pick a colleague and write something nice or funny. Everyone can read it when they open that person’s card.":
     "Choisissez un collègue et écrivez quelque chose de sympa ou drôle. Tout le monde peut le lire en ouvrant sa fiche.",
   "About which colleague?": "À propos de quel collègue ?",
   "Choose a name": "Choisir un nom",
   "Your note": "Votre note",
+  "Your hint": "Votre indice",
   "Sign in with your Fun Lab PIN to add a note about a colleague.":
     "Connectez-vous avec votre PIN Fun Lab pour ajouter une note sur un collègue.",
+  "Sign in with your Fun Lab PIN to share a hint about a colleague.":
+    "Connectez-vous avec votre PIN Fun Lab pour partager un indice sur un collègue.",
   "One note per colleague from you — edit here anytime. Signed in as":
     "Une note par collègue de votre part — modifiez-la ici quand vous voulez. Connecté·e en tant que",
   "Tap a card to open their profile and team notes below.":
@@ -739,6 +753,8 @@ export const FR: Record<string, string> = {
     "Choisissez quelqu’un d’autre — vos collègues ajoutent des notes sur vous ici.",
   "A Christmas memory, an inside joke, why they’re on the Nice List…":
     "Un souvenir de Noël, une blague interne, pourquoi ils sont sur la Nice List…",
+  "Sizes, favourite treats, hobbies, things they’ve mentioned…":
+    "Tailles, gourmandises préférées, hobbies, choses qu’ils ont mentionnées…",
   "Save note": "Enregistrer la note",
   "One note per colleague — you can edit yours anytime.":
     "Une note par collègue — vous pouvez la modifier quand vous voulez.",
@@ -747,6 +763,13 @@ export const FR: Record<string, string> = {
   "No draw day revealed yet.": "Aucun jour de tirage révélé pour l’instant.",
   "Draw days: {dates}": "Jours de tirage : {dates}",
   "Could not save.": "Enregistrement impossible.",
+  "Participant notes": "Notes participants",
+  "Fun facts on the Participants page. Remove any note that should not stay public.":
+    "Anecdotes sur la page Participants. Supprimez toute note qui ne doit pas rester visible.",
+  "Hints for Secret Santas on the Participants page. Remove any note that should not stay public.":
+    "Indices pour les Secret Santa sur la page Participants. Supprimez toute entrée qui ne doit pas rester visible.",
+  "No participant notes yet.": "Pas encore de notes participants.",
+  "Could not remove the note.": "Impossible de supprimer la note.",
   "Meet the participants": "Les participants",
   "Twenty colleagues,": "Vingt collègues,",
   "three chances each": "trois chances chacun",

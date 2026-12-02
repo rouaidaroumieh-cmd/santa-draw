@@ -70,7 +70,7 @@ export default function Dialog({
       >
         <div className="px-6 pt-7 pb-5 sm:px-9 sm:pt-9">
           {eyebrow ? (
-            <p className="label text-[#B08F4C]">
+            <p className="label text-[#5C4A1F]">
               {eyebrow}
             </p>
           ) : null}

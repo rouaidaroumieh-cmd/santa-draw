@@ -13,6 +13,7 @@ import {
 } from "@/server/campaign";
 import { clearAllFunLabEntries, clearFunLabVoter } from "@/server/fun-lab";
 import { isFunLabGame, isFunLabName } from "@/lib/fun-lab-roster";
+import { allParticipantNotes, deleteParticipantNote } from "@/server/participant-notes";
 import { deleteWish } from "@/server/wishes";
 import { errorResponse, handle, json, readJsonBody, requireAdmin } from "@/server/http";
 
@@ -74,6 +75,10 @@ function run(action: string, body: Record<string, unknown>): Promise<ActionResul
       return devFillBefore(body.date);
     case "deleteWish":
       return deleteWish(body.id);
+    case "deleteParticipantNote":
+      return deleteParticipantNote(body.subjectId, body.authorName);
+    case "listParticipantNotes":
+      return allParticipantNotes().then((notes) => ({ ok: true as const, notes }));
     default:
       return null;
   }

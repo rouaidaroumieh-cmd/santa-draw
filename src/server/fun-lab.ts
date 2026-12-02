@@ -590,16 +590,21 @@ function asSantaGuessBallot(value: unknown): SantaGuessBallot {
   const raw = obj.guesses;
   if (!Array.isArray(raw)) return { guesses: [], finished };
   const guesses: SantaGuessBallot["guesses"] = [];
-  const seen = new Set<string>();
+  const seenPairs = new Set<string>();
+  const usedSanta = new Set<string>();
+  const usedRecipient = new Set<string>();
   for (const item of raw) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
     const row = item as Record<string, unknown>;
     const santa = typeof row.santa === "string" ? row.santa.trim().toLowerCase() : "";
     const recipient = typeof row.recipient === "string" ? row.recipient.trim().toLowerCase() : "";
     if (!isFunLabName(santa) || !isFunLabName(recipient) || santa === recipient) continue;
+    if (usedSanta.has(santa) || usedRecipient.has(recipient)) continue;
     const key = `${santa}\0${recipient}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    if (seenPairs.has(key)) continue;
+    seenPairs.add(key);
+    usedSanta.add(santa);
+    usedRecipient.add(recipient);
     guesses.push({ santa, recipient });
     if (guesses.length >= MAX_SANTA_GUESSES) break;
   }

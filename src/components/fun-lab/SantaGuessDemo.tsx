@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   isSantaGuessFunLabOpen,
   isSantaGuessPageOpen,
   MAX_SANTA_GUESSES,
   SANTA_GUESS_PUBLIC_PAGE_OPEN,
   SANTA_GUESS_SUBMIT_UNTIL,
+  usedRecipientNames,
+  usedSantaNames,
 } from "@/lib/santa-guess";
 import { formatDateLong } from "@/lib/dates";
 import { useLang, useT } from "@/lib/language";
@@ -26,10 +28,28 @@ export default function SantaGuessDemo() {
   const [recipient, setRecipient] = useState<FunLabName | "">("");
   const [busy, setBusy] = useState(false);
 
+  const takenSanta = useMemo(() => usedSantaNames(ballot.guesses), [ballot.guesses]);
+  const takenRecipient = useMemo(() => usedRecipientNames(ballot.guesses), [ballot.guesses]);
+
+  const santaChoices = useMemo(
+    () => FUN_LAB_ROSTER.filter((p) => !takenSanta.has(p.name) && p.name !== recipient),
+    [takenSanta, recipient],
+  );
+  const recipientChoices = useMemo(
+    () => FUN_LAB_ROSTER.filter((p) => !takenRecipient.has(p.name) && p.name !== santa),
+    [takenRecipient, santa],
+  );
+
+  useEffect(() => {
+    if (santa && (takenSanta.has(santa) || santa === recipient)) setSanta("");
+    if (recipient && (takenRecipient.has(recipient) || recipient === santa)) setRecipient("");
+  }, [takenSanta, takenRecipient, santa, recipient]);
+
   const addPair = async () => {
     if (!canEdit || busy) return;
     if (!isFunLabName(santa) || !isFunLabName(recipient)) return;
     if (santa === recipient) return;
+    if (takenSanta.has(santa) || takenRecipient.has(recipient)) return;
     if (ballot.guesses.length >= MAX_SANTA_GUESSES) return;
     const key = `${santa}\0${recipient}`;
     if (ballot.guesses.some((g) => `${g.santa}\0${g.recipient}` === key)) return;
@@ -65,6 +85,9 @@ export default function SantaGuessDemo() {
             },
           )}
         </p>
+        <p className="mt-2 text-[0.85rem] text-[#6E6A5E]">
+          {t("Each person can only appear once as giver and once as receiver in your list.")}
+        </p>
         {wallOpen ? (
           <p className="mt-2 text-[0.85rem] text-[#6E6A5E]">
             <Link href="/fun-lab/santa-guesses" className="text-[#173D32] underline-offset-2 hover:underline">
@@ -91,7 +114,7 @@ export default function SantaGuessDemo() {
               style={{ borderRadius: 2 }}
             >
               <option value="">—</option>
-              {FUN_LAB_ROSTER.map((p) => (
+              {santaChoices.map((p) => (
                 <option key={p.name} value={p.name}>
                   {p.name}
                 </option>
@@ -107,7 +130,7 @@ export default function SantaGuessDemo() {
               style={{ borderRadius: 2 }}
             >
               <option value="">—</option>
-              {FUN_LAB_ROSTER.map((p) => (
+              {recipientChoices.map((p) => (
                 <option key={p.name} value={p.name}>
                   {p.name}
                 </option>
