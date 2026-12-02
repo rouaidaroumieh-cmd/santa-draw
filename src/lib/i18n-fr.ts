@@ -200,6 +200,8 @@ export const FR: Record<string, string> = {
   "Keyboard: arrows or WASD · Z/Space jump · X hammer · Esc pause":
     "Clavier : flèches ou WASD · Z/Espace saut · X marteau · Échap pause",
   "View on GitHub": "Voir sur GitHub",
+  "Nice List leaderboard is shared for the whole office.":
+    "Le classement Nice List est partagé pour tout le bureau.",
   "6 · Who’s behind the Christmas fact?": "6 · Qui se cache derrière ce fait de Noël ?",
   "Anonymous festive facts. Vote who you think each one belongs to. Finish locks your ballot — tallies appear on the home page.":
     "Faits festifs anonymes. Votez pour la personne à qui vous pensez que chacun appartient. Terminer verrouille votre bulletin — les totaux apparaissent sur la page d’accueil.",

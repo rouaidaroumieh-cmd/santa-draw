@@ -1,4 +1,4 @@
-import { boolean, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { CampaignConfig } from "../lib/types";
 
 /** One row per campaign ("main", or "dev" when dev mode is on). */
@@ -52,3 +52,22 @@ export const funLabEntries = pgTable(
   },
   (table) => [primaryKey({ columns: [table.game, table.voterName] })],
 );
+
+/** Pip arcade Nice List — shared high scores and best times (see vendor/pip-leaderboard). */
+export const pipLeaderboardRuns = pgTable("pip_leaderboard_runs", {
+  id: serial("id").primaryKey(),
+  initials: text("initials").notNull(),
+  score: integer("score").notNull(),
+  totalMs: integer("total_ms").notNull(),
+  splits: jsonb("splits").$type<Record<string, number>>().notNull(),
+  category: text("category").notNull(),
+  levels: integer("levels").notNull(),
+  timeVerified: boolean("time_verified").notNull(),
+  at: text("at").notNull(),
+  ipHash: text("ip_hash"),
+});
+
+export const pipLeaderboardUsedTokens = pgTable("pip_leaderboard_used_tokens", {
+  rid: text("rid").primaryKey(),
+  expiresAt: integer("expires_at").notNull(),
+});

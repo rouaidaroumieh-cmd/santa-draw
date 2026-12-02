@@ -15,7 +15,8 @@ export default function PipSilentNightPlayer() {
           {t("Back to games")}
         </Link>
         <p className="text-center text-[0.85rem] text-ivory/70">
-          {t("Keyboard: arrows or WASD · Z/Space jump · X hammer · Esc pause")}
+          {t("Keyboard: arrows or WASD · Z/Space jump · X hammer · Esc pause")} ·{" "}
+          {t("Nice List leaderboard is shared for the whole office.")}
         </p>
         <a
           href={PIP_SILENT_NIGHT_REPO}
