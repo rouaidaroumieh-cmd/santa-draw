@@ -14,6 +14,7 @@ import {
   type CalendarDay,
 } from "@/lib/dates";
 import { useLang, useT } from "@/lib/language";
+import { getCalendarSurprise } from "@/lib/daily-engagement-content";
 import { useCampaign, type CampaignState } from "@/lib/store";
 import type { Lang } from "@/lib/i18n";
 
@@ -36,6 +37,7 @@ export default function CalendarPage() {
   const lang = useLang();
   const t = useT();
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [surpriseDay, setSurpriseDay] = useState<string | null>(null);
   const days = useMemo(() => getCalendarDays(), []);
   const leadOffset = columnOf(days[0]);
 
@@ -52,6 +54,8 @@ export default function CalendarPage() {
   const stats = campaignStats(state);
   const detail = openDay ? days.find((d) => d.date === openDay) ?? null : null;
   const detailResult = openDay ? state.results[openDay] : undefined;
+  const surpriseDetail = surpriseDay ? days.find((d) => d.date === surpriseDay) ?? null : null;
+  const surpriseCopy = surpriseDay ? getCalendarSurprise(surpriseDay) : undefined;
   const weekdayHeaders = lang === "fr" ? WEEKDAY_HEADER_FR : WEEKDAY_HEADER;
 
   return (
@@ -118,7 +122,9 @@ export default function CalendarPage() {
 
             {days.map((day) => {
               const result = state.results[day.date];
-              if (day.isWeekend) return <WeekendCard key={day.date} day={day} />;
+              if (day.isWeekend) {
+                return <WeekendCard key={day.date} day={day} onSurprise={() => setSurpriseDay(day.date)} />;
+              }
               if (result) {
                 return (
                   <CompletedCard
@@ -129,7 +135,7 @@ export default function CalendarPage() {
                   />
                 );
               }
-              return <UpcomingCard key={day.date} day={day} />;
+              return <UpcomingCard key={day.date} day={day} onSurprise={() => setSurpriseDay(day.date)} />;
             })}
           </div>
 
@@ -197,7 +203,31 @@ export default function CalendarPage() {
                 })}
               </p>
             </li>
+            {getCalendarSurprise(detailResult.date) ? (
+              <li className="rule-solid pt-4">
+                <p className="label text-[#B08F4C]">{t("Calendar surprise")}</p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-[#173D32]">
+                  {t(getCalendarSurprise(detailResult.date)!.bodyKey)}
+                </p>
+              </li>
+            ) : null}
           </ul>
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={!!surpriseDetail && !!surpriseCopy}
+        onClose={() => setSurpriseDay(null)}
+        eyebrow={surpriseDetail ? formatDateLong(surpriseDetail.date, lang) : ""}
+        title={surpriseCopy ? t(surpriseCopy.titleKey) : ""}
+        actions={
+          <button type="button" className="btn btn-dark" onClick={() => setSurpriseDay(null)}>
+            {t("Close")}
+          </button>
+        }
+      >
+        {surpriseCopy ? (
+          <p className="text-[0.95rem] leading-relaxed text-[#4A463C]">{t(surpriseCopy.bodyKey)}</p>
         ) : null}
       </Dialog>
     </PageShell>
@@ -206,13 +236,16 @@ export default function CalendarPage() {
 
 /* ------------------------------------------------------------------ */
 
-function UpcomingCard({ day }: { day: CalendarDay }) {
+function UpcomingCard({ day, onSurprise }: { day: CalendarDay; onSurprise: () => void }) {
   const lang = useLang();
   const t = useT();
   return (
-    <article
-      className="gold-frame lift flex flex-col justify-between bg-[rgba(9,30,24,0.5)] px-3.5 py-4"
+    <button
+      type="button"
+      onClick={onSurprise}
+      className="gold-frame lift flex flex-col justify-between bg-[rgba(9,30,24,0.5)] px-3.5 py-4 text-left"
       style={{ borderRadius: 2, minHeight: 210 }}
+      aria-label={t("Open the calendar surprise for {date}", { date: formatDateLong(day.date, lang) })}
     >
       <div>
         <div className="flex items-start justify-between">
@@ -235,10 +268,10 @@ function UpcomingCard({ day }: { day: CalendarDay }) {
           {t("Upcoming")}
         </span>
         <p className="mt-3 text-[0.72rem] leading-relaxed text-ivory/55">
-          {t("A Christmas surprise is waiting…")}
+          {t("Tap to peek at today’s mini surprise.")}
         </p>
       </div>
-    </article>
+    </button>
   );
 }
 
@@ -303,13 +336,16 @@ function CompletedCard({
   );
 }
 
-function WeekendCard({ day }: { day: CalendarDay }) {
+function WeekendCard({ day, onSurprise }: { day: CalendarDay; onSurprise: () => void }) {
   const lang = useLang();
   const t = useT();
   return (
-    <article
-      className="relative overflow-hidden border border-[rgba(214,181,109,0.22)]"
+    <button
+      type="button"
+      onClick={onSurprise}
+      className="relative overflow-hidden border border-[rgba(214,181,109,0.22)] text-left"
       style={{ borderRadius: 2, minHeight: 210 }}
+      aria-label={t("Open the weekend surprise for {date}", { date: formatDateLong(day.date, lang) })}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -336,10 +372,10 @@ function WeekendCard({ day }: { day: CalendarDay }) {
         <div>
           <p className="label text-[0.5rem] text-gold">{t("Weekend – no draw")}</p>
           <p className="mt-2 text-[0.7rem] leading-relaxed text-ivory/55">
-            {t("Santa is taking a little Christmas break.")}
+            {t("Tap for a cozy weekend surprise.")}
           </p>
         </div>
       </div>
-    </article>
+    </button>
   );
 }

@@ -59,6 +59,17 @@ export type FunLabPublicResults = {
     /** One locked result per player — shown on home. */
     roster: { name: string; photo: string; personalityId: string; titleKey: string }[];
   };
+  dailyRiddle: {
+    date: string | null;
+    answered: number;
+    correct: number;
+    correctPct: number;
+  };
+  quoteOfDay: {
+    date: string | null;
+    total: number;
+    quotes: { id: string; quoteKey: string; authorKey: string; count: number; pct: number }[];
+  };
 };
 
 export const GUESS_ELF_ROUNDS = 10;

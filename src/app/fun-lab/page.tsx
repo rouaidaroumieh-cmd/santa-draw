@@ -2,7 +2,10 @@
 
 import { Overline, PageShell } from "@/components/Chrome";
 import ChristmasFactsDemo from "@/components/fun-lab/ChristmasFactsDemo";
+import DailyRiddleDemo from "@/components/fun-lab/DailyRiddleDemo";
 import ElfVoteDemo from "@/components/fun-lab/ElfVoteDemo";
+import QuoteOfDayDemo from "@/components/fun-lab/QuoteOfDayDemo";
+import SecretSantaDemo from "@/components/fun-lab/SecretSantaDemo";
 import { FunLabProvider, useFunLab } from "@/components/fun-lab/FunLabContext";
 import FunLabLogin from "@/components/fun-lab/FunLabLogin";
 import GuessElfDemo from "@/components/fun-lab/GuessElfDemo";
@@ -72,6 +75,35 @@ function FunLabBody() {
       ) : null}
 
       <div className="mx-auto flex max-w-[860px] flex-col gap-14 px-5 py-14 sm:py-16">
+        <div id="daily-riddle">
+          <LabSection
+            title={t("Daily · Riddle of the day")}
+            how={t(
+              "One festive brain-teaser per working day. Answer once — we show team stats without names on the home page.",
+            )}
+          >
+            <DailyRiddleDemo />
+          </LabSection>
+        </div>
+
+        <div id="quote-of-day">
+          <LabSection
+            title={t("Daily · Quote of the day")}
+            how={t("Three lines to vote from. Pick the mood of the team — one vote per day.")}
+          >
+            <QuoteOfDayDemo />
+          </LabSection>
+        </div>
+
+        <LabSection
+          title={t("Daily · Light Secret Santa")}
+          how={t(
+            "Optional fun: reveal one colleague to spoil. Private to your session — not displayed on the public home page.",
+          )}
+        >
+          <SecretSantaDemo />
+        </LabSection>
+
         <LabSection
           title={t("1 · Poll of the day")}
           how={t(

@@ -546,6 +546,54 @@ export const FR: Record<string, string> = {
   "Done ✓": "Fait ✓",
   "Completed by": "Terminés par",
   "Nobody yet": "Personne pour l’instant",
+  "Daily engagement": "Engagement du jour",
+  "Riddle of the day": "Énigme du jour",
+  "Quote of the day": "Citation du jour",
+  "Daily · Riddle of the day": "Quotidien · Énigme du jour",
+  "Daily · Quote of the day": "Quotidien · Citation du jour",
+  "Daily · Light Secret Santa": "Quotidien · Secret Santa léger",
+  "Light Secret Santa": "Secret Santa léger",
+  "One festive brain-teaser per working day. Answer once — we show team stats without names on the home page.":
+    "Une petite énigme festive par jour ouvré. Une seule réponse — les stats d’équipe s’affichent sans les noms sur l’accueil.",
+  "Three lines to vote from. Pick the mood of the team — one vote per day.":
+    "Trois citations à choix. Le mood de l’équipe — un vote par jour.",
+  "Optional fun: reveal one colleague to spoil. Private to your session — not displayed on the public home page.":
+    "Pour le fun : révélez un collègue à gâter. Privé à votre session — pas affiché publiquement sur l’accueil.",
+  "One answer only — choose, then it locks.": "Une seule réponse — choisissez, puis c’est verrouillé.",
+  "Your answer is locked.": "Votre réponse est verrouillée.",
+  "Well done — that’s the right answer!": "Bravo — bonne réponse !",
+  "Not quite — the team still had fun trying.": "Pas tout à fait — l’équipe s’est amusée à essayer.",
+  "{answered} answers today · {pct}% correct (no names shown)":
+    "{answered} réponses aujourd’hui · {pct} % de bonnes réponses (sans les noms)",
+  "No riddle is scheduled for today — check back on the next working day.":
+    "Pas d’énigme aujourd’hui — revenez le prochain jour ouvré.",
+  "Pick the line that fits the team today — one vote only.":
+    "Choisissez la ligne qui colle au bureau aujourd’hui — un seul vote.",
+  "No quote poll is scheduled for today.": "Pas de vote citation aujourd’hui.",
+  "Tap once to see one colleague to treat this season. It stays private on your screen — we never show everyone’s matches on the home page.":
+    "Un clic pour voir un collègue à gâter cette saison. Privé sur votre écran — on n’affiche jamais toutes les paires sur l’accueil.",
+  "Reveal my Secret Santa": "Révéler mon Secret Santa",
+  "Your match": "Votre tirage",
+  "Keep it fun — small gifts, kind words, or a surprise coffee.":
+    "Restez légers : petit cadeau, mot gentil ou café surprise.",
+  "This match is locked — one reveal only.": "Ce tirage est verrouillé — une seule révélation.",
+  "Answer in Fun Lab": "Répondre dans le Fun Lab",
+  "Vote in Fun Lab": "Voter dans le Fun Lab",
+  "No answers yet — be the first in Fun Lab!": "Pas encore de réponses — soyez le·a premier·ère dans le Fun Lab !",
+  "{pct}% correct answers today ({answered} players)":
+    "{pct} % de bonnes réponses aujourd’hui ({answered} joueur·euse·s)",
+  "Calendar days hide a small surprise too —": "Chaque case du calendrier cache une petite surprise —",
+  "open the advent grid": "ouvrir la grille de l’Avent",
+  "Calendar surprise": "Surprise du calendrier",
+  "Tap to peek at today’s mini surprise.": "Touchez pour voir la mini-surprise du jour.",
+  "Tap for a cozy weekend surprise.": "Touchez pour une surprise cosy du week-end.",
+  "Open the calendar surprise for {date}": "Ouvrir la surprise du calendrier du {date}",
+  "Open the weekend surprise for {date}": "Ouvrir la surprise du week-end du {date}",
+  "Today’s riddle answer is locked.": "La réponse à l’énigme du jour est verrouillée.",
+  "Today’s quote vote is locked.": "Le vote citation du jour est verrouillé.",
+  "Your Secret Santa match is already revealed — one reveal only.":
+    "Votre Secret Santa est déjà révélé — une seule fois.",
+  "No riddle is scheduled for today.": "Pas d’énigme prévue aujourd’hui.",
   "Wish likes": "Likes sur les vœux",
   "Heart the wishes that warm the office.": "Cœur-likez les vœux qui réchauffent le bureau.",
 

@@ -22,6 +22,7 @@ import {
 } from "@/lib/office-games/christmas-facts";
 import { PERSONALITIES, type PersonalityId } from "@/lib/office-games/horoscope";
 import { maxSackScore } from "@/lib/office-games/santa-sack";
+import { getDailyQuotes, getDailyRiddle } from "@/lib/daily-engagement-content";
 import {
   FUN_LAB_ROSTER,
   isFunLabGame,
@@ -29,6 +30,14 @@ import {
   type FunLabGame,
   type FunLabName,
 } from "@/lib/fun-lab-roster";
+import { getCampaignToday } from "@/server/campaign";
+import {
+  asDailyRiddleBallot,
+  asQuoteBallot,
+  asSecretSantaAssignment,
+  deriveSecretSantaTarget,
+  isRiddleAnswerCorrect,
+} from "@/server/daily-engagement";
 
 const HIGHER_SCORE_GAMES = [
   "guess-elf",
@@ -57,6 +66,10 @@ export type FunLabPublicState = {
   officeWheel: Record<string, FunLabScore>;
   officeHoroscope: Record<string, HoroscopeBallot>;
   challenge: { id: FunLabChallengeId; joined: string[]; done: string[] };
+  dailyRiddle: Record<string, DailyRiddleBallot>;
+  quoteOfDay: Record<string, QuoteOfDayBallot>;
+  secretSanta: Record<string, SecretSantaAssignment>;
+  today: string;
   mine: {
     poll?: string;
     elfVote?: string;
@@ -69,8 +82,15 @@ export type FunLabPublicState = {
     officeWheel?: FunLabScore;
     officeHoroscope?: HoroscopeBallot;
     challenge?: { id: FunLabChallengeId; joined: boolean; done: boolean };
+    dailyRiddle?: DailyRiddleBallot;
+    quoteOfDay?: QuoteOfDayBallot;
+    secretSanta?: SecretSantaAssignment;
   };
 };
+
+type DailyRiddleBallot = { date: string; choice: string; correct: boolean };
+type QuoteOfDayBallot = { date: string; quoteId: string };
+type SecretSantaAssignment = { assignee: FunLabName; revealedAt: string };
 
 function asString(value: unknown): string | null {
   return typeof value === "string" ? value : null;
@@ -144,6 +164,7 @@ function rosterPhoto(name: string): string {
 }
 
 export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabPublicState> {
+  const today = await getCampaignToday();
   let rows: (typeof funLabEntries.$inferSelect)[];
   try {
     const db = getDb();
@@ -166,6 +187,9 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
   const officeSack: Record<string, FunLabScore> = {};
   const officeWheel: Record<string, FunLabScore> = {};
   const officeHoroscope: Record<string, HoroscopeBallot> = {};
+  const dailyRiddle: Record<string, DailyRiddleBallot> = {};
+  const quoteOfDay: Record<string, QuoteOfDayBallot> = {};
+  const secretSanta: Record<string, SecretSantaAssignment> = {};
   const joined: string[] = [];
   const done: string[] = [];
   let mineChallenge: FunLabPublicState["mine"]["challenge"];
@@ -211,6 +235,15 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
       if (progress.id !== todayId) continue;
       if (progress.joined) joined.push(row.voterName);
       if (progress.done) done.push(row.voterName);
+    } else if (row.game === "daily-riddle") {
+      const ballot = asDailyRiddleBallot(row.value);
+      if (ballot) dailyRiddle[row.voterName] = ballot;
+    } else if (row.game === "quote-of-day") {
+      const ballot = asQuoteBallot(row.value);
+      if (ballot) quoteOfDay[row.voterName] = ballot;
+    } else if (row.game === "secret-santa") {
+      const assignment = asSecretSantaAssignment(row.value);
+      if (assignment) secretSanta[row.voterName] = assignment;
     }
   }
 
@@ -227,6 +260,9 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
     if (officeWheel[voter]) mine.officeWheel = officeWheel[voter];
     if (officeHoroscope[voter]) mine.officeHoroscope = officeHoroscope[voter];
     if (mineChallenge) mine.challenge = mineChallenge;
+    if (dailyRiddle[voter]) mine.dailyRiddle = dailyRiddle[voter];
+    if (quoteOfDay[voter]) mine.quoteOfDay = quoteOfDay[voter];
+    if (secretSanta[voter]) mine.secretSanta = secretSanta[voter];
   }
 
   return {
@@ -241,6 +277,10 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
     officeWheel,
     officeHoroscope,
     challenge: { id: todayId, joined, done },
+    dailyRiddle,
+    quoteOfDay,
+    secretSanta,
+    today,
     mine,
   };
 }
@@ -252,7 +292,8 @@ export async function saveFunLabVote(
 ): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
   if (!isFunLabGame(game)) return { ok: false, error: "Unknown Fun Lab game.", status: 400 };
 
-  const normalized = normalizeValue(game, value);
+  const today = await getCampaignToday();
+  const normalized = normalizeValue(game, value, { today, voter });
   if (!normalized.ok) return normalized;
 
   try {
@@ -296,6 +337,21 @@ export async function saveFunLabVote(
           status: 409,
         };
       }
+    }
+    if (game === "daily-riddle" && existing.length > 0) {
+      const prior = asDailyRiddleBallot(existing[0].value);
+      if (prior?.date === today) {
+        return { ok: false, error: "Today’s riddle answer is locked.", status: 409 };
+      }
+    }
+    if (game === "quote-of-day" && existing.length > 0) {
+      const prior = asQuoteBallot(existing[0].value);
+      if (prior?.date === today) {
+        return { ok: false, error: "Today’s quote vote is locked.", status: 409 };
+      }
+    }
+    if (game === "secret-santa" && existing.length > 0) {
+      return { ok: false, error: "Your Secret Santa match is already revealed — one reveal only.", status: 409 };
     }
 
     // Scores: keep personal best only (memory = fewer moves; others = higher score).
@@ -344,6 +400,7 @@ export async function saveFunLabVote(
 function normalizeValue(
   game: FunLabGame,
   value: unknown,
+  ctx: { today: string; voter: FunLabName },
 ): { ok: true; value: unknown } | { ok: false; error: string; status: number } {
   if (game === "poll") {
     const v = asString(value);
@@ -461,6 +518,56 @@ function normalizeValue(
     return { ok: true, value: progress };
   }
 
+  if (game === "daily-riddle") {
+    const choice = asString(value);
+    if (!choice) {
+      return { ok: false, error: "Please send a valid choice.", status: 400 };
+    }
+    const riddle = getDailyRiddle(ctx.today);
+    if (!riddle) {
+      return { ok: false, error: "No riddle is scheduled for today.", status: 400 };
+    }
+    if (!riddle.options.some((o) => o.id === choice)) {
+      return { ok: false, error: "Please send a valid choice.", status: 400 };
+    }
+    return {
+      ok: true,
+      value: {
+        date: ctx.today,
+        choice,
+        correct: isRiddleAnswerCorrect(ctx.today, choice),
+      } satisfies DailyRiddleBallot,
+    };
+  }
+
+  if (game === "quote-of-day") {
+    const quoteId = asString(value);
+    if (!quoteId) {
+      return { ok: false, error: "Please send a valid choice.", status: 400 };
+    }
+    const quotes = getDailyQuotes(ctx.today);
+    if (!quotes) {
+      return { ok: false, error: "No quote poll is scheduled for today.", status: 400 };
+    }
+    if (!quotes.quotes.some((q) => q.id === quoteId)) {
+      return { ok: false, error: "Please send a valid choice.", status: 400 };
+    }
+    return {
+      ok: true,
+      value: { date: ctx.today, quoteId } satisfies QuoteOfDayBallot,
+    };
+  }
+
+  if (game === "secret-santa") {
+    return {
+      ok: true,
+      value: {
+        assignee: deriveSecretSantaTarget(ctx.voter),
+        revealedAt: new Date().toISOString(),
+      } satisfies SecretSantaAssignment,
+    };
+  }
+
   return { ok: false, error: "Unknown Fun Lab game.", status: 400 };
 }
 
@@ -551,6 +658,34 @@ export async function loadFunLabPublicResults(): Promise<FunLabPublicResults> {
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const riddleToday = getDailyRiddle(state.today);
+  const riddleBallots = Object.values(state.dailyRiddle).filter((b) => b.date === state.today);
+  const riddleAnswered = riddleBallots.length;
+  const riddleCorrect = riddleBallots.filter((b) => b.correct).length;
+  const riddlePct =
+    riddleAnswered === 0 ? 0 : Math.round((riddleCorrect / riddleAnswered) * 100);
+
+  const quotesToday = getDailyQuotes(state.today);
+  const quoteCounts = Object.fromEntries(
+    (quotesToday?.quotes ?? []).map((q) => [q.id, 0]),
+  ) as Record<string, number>;
+  let quoteTotal = 0;
+  for (const ballot of Object.values(state.quoteOfDay)) {
+    if (ballot.date !== state.today) continue;
+    if (ballot.quoteId in quoteCounts) {
+      quoteCounts[ballot.quoteId] += 1;
+      quoteTotal += 1;
+    }
+  }
+  const quoteRows =
+    quotesToday?.quotes.map((q) => ({
+      id: q.id,
+      quoteKey: q.quoteKey,
+      authorKey: q.authorKey,
+      count: quoteCounts[q.id] ?? 0,
+      pct: quoteTotal === 0 ? 0 : Math.round(((quoteCounts[q.id] ?? 0) / quoteTotal) * 100),
+    })) ?? [];
+
   return {
     poll: {
       total: pollTotal,
@@ -591,6 +726,17 @@ export async function loadFunLabPublicResults(): Promise<FunLabPublicResults> {
       total: Object.keys(state.officeHoroscope).length,
       personalities: horoscopePersonalities,
       roster: horoscopeRoster,
+    },
+    dailyRiddle: {
+      date: riddleToday ? state.today : null,
+      answered: riddleAnswered,
+      correct: riddleCorrect,
+      correctPct: riddlePct,
+    },
+    quoteOfDay: {
+      date: quotesToday ? state.today : null,
+      total: quoteTotal,
+      quotes: quoteRows,
     },
   };
 }

@@ -218,6 +218,13 @@ function effectiveToday(settings: Settings): string {
   return settings.dateMode === "manual" && settings.manualDate ? settings.manualDate : serverToday();
 }
 
+/** Campaign “today” respecting admin manual date override. */
+export async function getCampaignToday(): Promise<string> {
+  const db = getDb();
+  const config = await loadConfig(db);
+  return effectiveToday(config.settings);
+}
+
 function toPublicState(
   config: CampaignConfig,
   results: Record<string, DrawResult>,

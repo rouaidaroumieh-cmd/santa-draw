@@ -6,6 +6,7 @@ import { Overline, PageShell } from "@/components/Chrome";
 import ParticipantGallery from "@/components/ParticipantGallery";
 import ReelMachine, { type ReelWinner } from "@/components/ReelMachine";
 import { CampaignProgress, StatCards } from "@/components/Stats";
+import DailyEngagementPreview from "@/components/DailyEngagementPreview";
 import FunLabResultsPreview from "@/components/FunLabResultsPreview";
 import WishPreview from "@/components/WishPreview";
 import { CAMPAIGN_END, CAMPAIGN_START, countWord, formatDateLong, winnersOn } from "@/lib/dates";
@@ -322,6 +323,8 @@ export default function HomePage() {
           ) : null}
         </div>
       </section>
+
+      <DailyEngagementPreview />
 
       <FunLabResultsPreview />
 
