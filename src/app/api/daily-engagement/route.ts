@@ -1,4 +1,10 @@
-import { publicQuotesForDate, publicRiddleForDate, publicSurpriseForDate, resolveEngagementToday } from "@/server/daily-engagement";
+import {
+  publicFestiveHomeQuote,
+  publicQuotesForDate,
+  publicRiddleForDate,
+  publicSurpriseForDate,
+  resolveEngagementToday,
+} from "@/server/daily-engagement";
 import { handle, json } from "@/server/http";
 
 export const dynamic = "force-dynamic";
@@ -15,5 +21,6 @@ export const GET = handle(async () => {
     riddle,
     quotes,
     surprise,
+    festiveQuote: publicFestiveHomeQuote(today),
   });
 });

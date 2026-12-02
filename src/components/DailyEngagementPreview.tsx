@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Overline } from "@/components/Chrome";
 import EngagementInstructions from "@/components/EngagementInstructions";
-import type { DailyQuotes, DailyRiddle } from "@/lib/daily-engagement-content";
+import type { DailyRiddle, FestiveHomeQuote } from "@/lib/daily-engagement-content";
 import { formatDateLong } from "@/lib/dates";
 import type { FunLabPublicResults } from "@/lib/fun-lab-games";
 import { useLang, useT } from "@/lib/language";
@@ -12,30 +12,36 @@ import { useLang, useT } from "@/lib/language";
 type EngagementPayload = {
   today: string;
   riddle: DailyRiddle | null;
-  quotes: DailyQuotes | null;
+  festiveQuote: FestiveHomeQuote | null;
 };
 
-/** Home widgets for the daily riddle, quote vote, and calendar surprise link. */
+/** Home widgets — daily riddle stats + random festive quote (not vote-driven). */
 export default function DailyEngagementPreview() {
   const t = useT();
   const lang = useLang();
   const [payload, setPayload] = useState<EngagementPayload | null>(null);
-  const [results, setResults] = useState<FunLabPublicResults | null>(null);
+  const [riddleStats, setRiddleStats] = useState<FunLabPublicResults["dailyRiddle"] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
       void Promise.all([
         fetch("/api/daily-engagement", { cache: "no-store" }).then((res) =>
-          res.ok ? (res.json() as Promise<EngagementPayload>) : null,
+          res.ok ? (res.json() as Promise<EngagementPayload & { quotes?: unknown }>) : null,
         ),
         fetch(`/api/fun-lab/results?t=${Date.now()}`, { cache: "no-store" }).then((res) =>
           res.ok ? (res.json() as Promise<{ results: FunLabPublicResults }>) : null,
         ),
       ]).then(([engagement, lab]) => {
         if (cancelled) return;
-        if (engagement) setPayload(engagement);
-        if (lab?.results) setResults(lab.results);
+        if (engagement) {
+          setPayload({
+            today: engagement.today,
+            riddle: engagement.riddle,
+            festiveQuote: engagement.festiveQuote ?? null,
+          });
+        }
+        if (lab?.results?.dailyRiddle) setRiddleStats(lab.results.dailyRiddle);
       });
     };
     void load();
@@ -46,15 +52,9 @@ export default function DailyEngagementPreview() {
     };
   }, []);
 
-  if (!payload?.riddle && !payload?.quotes) return null;
+  if (!payload?.riddle && !payload?.festiveQuote) return null;
 
   const todayLabel = payload.today ? formatDateLong(payload.today, lang) : "";
-  const riddleStats = results?.dailyRiddle;
-  const quoteStats = results?.quoteOfDay;
-  const topQuote = quoteStats?.quotes.reduce(
-    (best, row) => (row.count > (best?.count ?? -1) ? row : best),
-    quoteStats.quotes[0],
-  );
 
   return (
     <section id="daily-engagement" className="px-5 pt-20 sm:pt-24">
@@ -86,22 +86,19 @@ export default function DailyEngagementPreview() {
             </article>
           ) : null}
 
-          {payload.quotes ? (
+          {payload.festiveQuote ? (
             <article className="paper gold-frame flex flex-col gap-4 px-5 py-6" style={{ borderRadius: 2 }}>
-              <p className="label text-[#B08F4C]">{t("Quote of the day")}</p>
+              <p className="label text-[#5C4A1F]">{t("Quote of the day")}</p>
               <p className="text-[0.8rem] text-[#6E6A5E]">{todayLabel}</p>
-              {topQuote && topQuote.count > 0 ? (
-                <blockquote className="font-display text-[1.05rem] italic leading-snug text-[#173D32]">
-                  “{t(topQuote.quoteKey)}”
-                  <footer className="mt-2 text-[0.8rem] not-italic text-[#6E6A5E]">
-                    — {t(topQuote.authorKey)} · {topQuote.pct}%
-                  </footer>
-                </blockquote>
-              ) : (
-                <p className="text-[0.9rem] text-[#6E6A5E]">{t(payload.quotes.introKey)}</p>
-              )}
-              <Link href="/fun-lab#quote-of-day" className="btn btn-dark mt-auto self-start">
-                {t("Vote in Fun Lab")}
+              <p className="text-[0.82rem] text-[#6E6A5E]">{t("A little festive cheer — changes every day.")}</p>
+              <blockquote className="font-display text-[1.08rem] italic leading-snug text-[#173D32]">
+                “{t(payload.festiveQuote.quoteKey)}”
+                <footer className="mt-2 text-[0.8rem] not-italic text-[#6E6A5E]">
+                  — {t(payload.festiveQuote.authorKey)}
+                </footer>
+              </blockquote>
+              <Link href="/fun-lab#quote-of-day" className="btn btn-ghost mt-auto self-start border-[#6E6A5E] text-[#4A463C]">
+                {t("Vote for more quotes in Fun Lab")}
               </Link>
             </article>
           ) : null}

@@ -548,6 +548,8 @@ export const FR: Record<string, string> = {
   "Nobody yet": "Personne pour l’instant",
   "Daily engagement": "Engagement du jour",
   "What to do today": "Quoi faire aujourd’hui",
+  "This is just for fun — you do not need it for the Christmas draw. On this home page you read the riddle and a random festive quote. To play and vote, use Fun Lab with your name and PIN.":
+    "C’est pour le fun — rien à voir avec le tirage. Sur l’accueil : l’énigme du jour et une citation festive tirée au hasard. Pour jouer et voter, Fun Lab avec prénom et PIN.",
   "This is just for fun — you do not need it for the Christmas draw. On this home page you only read the riddle and quote. To play, use Fun Lab with your name and PIN.":
     "C’est juste pour s’amuser — ce n’est pas obligatoire pour le tirage de Noël. Sur cette page d’accueil vous ne faites que lire l’énigme et la citation. Pour jouer, allez dans le Fun Lab avec votre prénom et votre PIN.",
   "in the menu.": "dans le menu.",
@@ -598,6 +600,97 @@ export const FR: Record<string, string> = {
     "Connectez-vous ci-dessous — nous vous amènerons à « {section} » dès que vous serez connecté·e.",
   "Riddle of the day": "Énigme du jour",
   "Quote of the day": "Citation du jour",
+  "A little festive cheer — changes every day.": "Un peu de magie de Noël — ça change chaque jour.",
+  "Vote for more quotes in Fun Lab": "Voter d’autres citations dans le Fun Lab",
+  "Read today’s festive quote on the home page — vote for favourites in Fun Lab if you like.":
+    "Lisez la citation festive sur l’accueil — votez pour vos préférées dans le Fun Lab si vous voulez.",
+  "Santa checked the list — you’re on the Nice List for effort.":
+    "Santa a vérifié la liste — tu es sur la Nice List pour les efforts.",
+  "North Pole HR": "RH du Pôle Nord",
+  "Today’s forecast: 60% tinsel, 40% coffee, 100% cheer.":
+    "Météo du jour : 60 % paillettes, 40 % café, 100 % bonne humeur.",
+  "Office weather elf": "Elfe météo du bureau",
+  "Humming Christmas songs in meetings is officially encouraged. Volume: negotiable.":
+    "Fredonner des chants de Noël en réunion est officiellement encouragé. Volume : à négocier.",
+  "Fun Lab bylaws": "Règlement Fun Lab",
+  "Reindeer also panic before deadlines. You’re in good company.":
+    "Les rennes paniquent aussi avant les deadlines. Tu es en bonne compagnie.",
+  "Rudolph (unofficial)": "Rodolphe (officieux)",
+  "Sparkly elf hats count as business casual in December.":
+    "Les chapeaux d’elfe pailletés comptent en tenue décontractée en décembre.",
+  "Wardrobe committee": "Comité tenue",
+  "The draw machine runs on magic, luck, and a very serious database.":
+    "La machine à tirage tourne à la magie, à la chance… et à une base de données très sérieuse.",
+  "Campaign engine": "Moteur de campagne",
+  "Wrap like nobody’s watching. (Somebody probably is — that’s okay.)":
+    "Emballe comme si personne ne regardait. (Quelqu’un regarde sûrement — tant pis.)",
+  "Gift wrap desk": "Coin cadeaux",
+  "Hot chocolate is a food group until the New Year.":
+    "Le chocolat chaud est un groupe alimentaire jusqu’au Nouvel An.",
+  "Kitchen elves": "Elfes de la cuisine",
+  "Your smile is today’s fairy lights — thank you for plugging in.":
+    "Ton sourire est les guirlandes du jour — merci de les allumer.",
+  "Team tinsel": "Équipe paillettes",
+  "Secret Santa tip: the thought counts more than the Sellotape.":
+    "Conseil Secret Santa : l’attention compte plus que le Scotch.",
+  "Workshop notice": "Avis de l’atelier",
+  "If you can read this, you survived another meeting. Merry almost-Christmas.":
+    "Si tu lis ceci, tu as survécu à une réunion de plus. Joyeux presque-Noël.",
+  "Calendar imp": "Lutin du calendrier",
+  "Kindness is the only wrapping paper that never rip.":
+    "La gentillesse est le seul papier cadeau qui ne déchire pas.",
+  "Wish wall": "Mur des vœux",
+  "Snow outside optional. Warm hearts inside: mandatory.":
+    "Neige dehors : optionnel. Cœurs au chaud dedans : obligatoire.",
+  "Office radiator": "Radiateur du bureau",
+  "Today’s mission: one small kindness before lunch.":
+    "Mission du jour : une petite gentillesse avant midi.",
+  "Advent quest log": "Journal quête de l’Avent",
+  "Elves don’t do perfection — they do joy. Copy them.":
+    "Les elfes ne font pas la perfection — ils font la joie. Imite-les.",
+  "Quality elf": "Elfe qualité",
+  "You’re somebody’s reason to believe in office Christmas magic.":
+    "Tu es la raison pour laquelle quelqu’un croit à la magie de Noël au bureau.",
+  "Anonymous reindeer": "Renne anonyme",
+  "The best gift is showing up with a good mood (and maybe cookies).":
+    "Le plus beau cadeau, c’est arriver de bonne humeur (et peut-être des cookies).",
+  "Break-room Santa": "Santa de la pause café",
+  "Jingle bells fix 43% of problems. Science-ish.":
+    "Les clochettes règlent 43 % des problèmes. Plus ou moins scientifique.",
+  "Festive statistics bureau": "Bureau des stats festives",
+  "Pause, breathe, grin — the holidays are cheering for you.":
+    "Pause, respire, souris — les fêtes t’encouragent.",
+  "Candy cane coach": "Coach sucre d’orge",
+  "Today: be the person who says ‘thank you’ in the group chat.":
+    "Aujourd’hui : sois celui ou celle qui dit merci dans le chat.",
+  "Slack angel": "Ange du chat",
+  "December rule: blame delays on the snow, not on each other.":
+    "Règle de décembre : blame la neige pour les retards, pas les collègues.",
+  "Project North Pole": "Projet Pôle Nord",
+  "Your desk counts as winter wonderland with one LED string.":
+    "Ton bureau devient un pays des merveilles avec une guirlande LED.",
+  "Interior elf": "Elfe déco",
+  "Naughty is a strong word. ‘Still learning’ sounds nicer.":
+    "« Méchant » c’est fort. « En cours d’apprentissage » sonne mieux.",
+  "Nice List appeals": "Recours Nice List",
+  "Share a compliment — it costs nothing and fits in any stocking.":
+    "Partage un compliment — c’est gratuit et ça tient dans toute chaussette.",
+  "Compliment corner": "Coin compliments",
+  "Merry whatever you celebrate: joy, teamwork, and leftover cake.":
+    "Joyeux quoi que tu fêtes : joie, équipe et gâteau restant.",
+  "The whole office": "Tout le bureau",
+  "The stars are the colleagues who bring snacks to meetings.":
+    "Les stars, ce sont ceux qui ramènent des snacks en réunion.",
+  "Snack Santa": "Santa des snacks",
+  "Believe in glitter. It gets everywhere, like hope.":
+    "Crois aux paillettes. Elles partout, comme l’espoir.",
+  "Craft table": "Table bricolage",
+  "Today’s vibe: cozy socks, brave emails, gentle laughs.":
+    "Vibe du jour : chaussettes douillettes, mails courageux, rires tranquilles.",
+  "Winter Friday": "Vendredi d’hiver",
+  "Someone’s Secret Santa is lucky to have you in the building.":
+    "Le Secret Santa de quelqu’un a de la chance de t’avoir dans le bâtiment.",
+  "Hunch": "Intuition",
   "Daily · Riddle of the day": "Quotidien · Énigme du jour",
   "Daily · Quote of the day": "Quotidien · Citation du jour",
   "Daily · Light Secret Santa": "Quotidien · Secret Santa léger",

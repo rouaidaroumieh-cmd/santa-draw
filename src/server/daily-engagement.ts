@@ -3,9 +3,11 @@ import {
   getCalendarSurprise,
   getDailyQuotes,
   getDailyRiddle,
+  getFestiveHomeQuoteForDate,
   type DailyQuotes,
   type DailyRiddle,
   type CalendarSurprise,
+  type FestiveHomeQuote,
 } from "@/lib/daily-engagement-content";
 import { getCampaignToday } from "@/server/campaign";
 
@@ -54,6 +56,10 @@ export function publicQuotesForDate(date: string): DailyQuotes | null {
 
 export function publicSurpriseForDate(date: string): CalendarSurprise | null {
   return getCalendarSurprise(date) ?? null;
+}
+
+export function publicFestiveHomeQuote(date: string): FestiveHomeQuote {
+  return getFestiveHomeQuoteForDate(date);
 }
 
 export async function resolveEngagementToday(): Promise<string> {

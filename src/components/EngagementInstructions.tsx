@@ -26,7 +26,7 @@ export default function EngagementInstructions({ variant, className = "" }: Prop
   const intro =
     variant === "home"
       ? t(
-          "This is just for fun — you do not need it for the Christmas draw. On this home page you only read the riddle and quote. To play, use Fun Lab with your name and PIN.",
+          "This is just for fun — you do not need it for the Christmas draw. On this home page you read the riddle and a random festive quote. To play and vote, use Fun Lab with your name and PIN.",
         )
       : variant === "calendar"
         ? t(

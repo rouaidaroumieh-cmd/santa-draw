@@ -15,6 +15,9 @@ export type DailyRiddle = {
 
 export type QuoteOption = { id: string; quoteKey: string; authorKey: string };
 
+/** Fun one-liners for the home page only — not from Fun Lab votes. */
+export type FestiveHomeQuote = { quoteKey: string; authorKey: string };
+
 export type DailyQuotes = {
   date: string;
   introKey: string;
@@ -200,6 +203,56 @@ const RIDDLE_BODY: Omit<DailyRiddle, "date">[] = [
   },
 ];
 
+export const FESTIVE_HOME_QUOTES: FestiveHomeQuote[] = [
+  { quoteKey: "Santa checked the list — you’re on the Nice List for effort.", authorKey: "North Pole HR" },
+  { quoteKey: "Today’s forecast: 60% tinsel, 40% coffee, 100% cheer.", authorKey: "Office weather elf" },
+  { quoteKey: "Humming Christmas songs in meetings is officially encouraged. Volume: negotiable.", authorKey: "Fun Lab bylaws" },
+  { quoteKey: "Reindeer also panic before deadlines. You’re in good company.", authorKey: "Rudolph (unofficial)" },
+  { quoteKey: "Sparkly elf hats count as business casual in December.", authorKey: "Wardrobe committee" },
+  { quoteKey: "The draw machine runs on magic, luck, and a very serious database.", authorKey: "Campaign engine" },
+  { quoteKey: "Wrap like nobody’s watching. (Somebody probably is — that’s okay.)", authorKey: "Gift wrap desk" },
+  { quoteKey: "Hot chocolate is a food group until the New Year.", authorKey: "Kitchen elves" },
+  { quoteKey: "Your smile is today’s fairy lights — thank you for plugging in.", authorKey: "Team tinsel" },
+  { quoteKey: "Secret Santa tip: the thought counts more than the Sellotape.", authorKey: "Workshop notice" },
+  { quoteKey: "If you can read this, you survived another meeting. Merry almost-Christmas.", authorKey: "Calendar imp" },
+  { quoteKey: "Kindness is the only wrapping paper that never rip.", authorKey: "Wish wall" },
+  { quoteKey: "Snow outside optional. Warm hearts inside: mandatory.", authorKey: "Office radiator" },
+  { quoteKey: "Today’s mission: one small kindness before lunch.", authorKey: "Advent quest log" },
+  { quoteKey: "Elves don’t do perfection — they do joy. Copy them.", authorKey: "Quality elf" },
+  { quoteKey: "You’re somebody’s reason to believe in office Christmas magic.", authorKey: "Anonymous reindeer" },
+  { quoteKey: "The best gift is showing up with a good mood (and maybe cookies).", authorKey: "Break-room Santa" },
+  { quoteKey: "Jingle bells fix 43% of problems. Science-ish.", authorKey: "Festive statistics bureau" },
+  { quoteKey: "Pause, breathe, grin — the holidays are cheering for you.", authorKey: "Candy cane coach" },
+  { quoteKey: "Today: be the person who says ‘thank you’ in the group chat.", authorKey: "Slack angel" },
+  { quoteKey: "December rule: blame delays on the snow, not on each other.", authorKey: "Project North Pole" },
+  { quoteKey: "Your desk counts as winter wonderland with one LED string.", authorKey: "Interior elf" },
+  { quoteKey: "Naughty is a strong word. ‘Still learning’ sounds nicer.", authorKey: "Nice List appeals" },
+  { quoteKey: "Share a compliment — it costs nothing and fits in any stocking.", authorKey: "Compliment corner" },
+  { quoteKey: "Merry whatever you celebrate: joy, teamwork, and leftover cake.", authorKey: "The whole office" },
+  { quoteKey: "The stars are the colleagues who bring snacks to meetings.", authorKey: "Snack Santa" },
+  { quoteKey: "Believe in glitter. It gets everywhere, like hope.", authorKey: "Craft table" },
+  { quoteKey: "Today’s vibe: cozy socks, brave emails, gentle laughs.", authorKey: "Winter Friday" },
+  { quoteKey: "Someone’s Secret Santa is lucky to have you in the building.", authorKey: "Hunch" },
+];
+
+function hashDateString(date: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < date.length; i++) {
+    h ^= date.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Same quote for everyone on a given campaign day — picked at random from the festive pool. */
+export function getFestiveHomeQuoteForDate(date: string): FestiveHomeQuote {
+  if (!date || FESTIVE_HOME_QUOTES.length === 0) {
+    return FESTIVE_HOME_QUOTES[0]!;
+  }
+  const idx = hashDateString(`${date}:festive-home-v1`) % FESTIVE_HOME_QUOTES.length;
+  return FESTIVE_HOME_QUOTES[idx]!;
+}
+
 const QUOTE_BODY: Omit<DailyQuotes, "date">[] = [
   {
     introKey: "Which line fits our December mood best today?",
@@ -343,7 +396,7 @@ const SURPRISE_BODY: Omit<CalendarSurprise, "date">[] = [
   { titleKey: "Door 30 · Spark", bodyKey: "Mini-mission: say thanks to someone on the draw team today." },
   { titleKey: "Door 1 · North Star", bodyKey: "Fun fact: your campaign has 60 lucky picks across 17 working days." },
   { titleKey: "Door 2 · Riddle day", bodyKey: "Today’s riddle is live in Fun Lab — no peeking at your neighbour’s screen!" },
-  { titleKey: "Door 3 · Quote club", bodyKey: "Vote for the quote of the day; results show on the home page." },
+  { titleKey: "Door 3 · Quote club", bodyKey: "Read today’s festive quote on the home page — vote for favourites in Fun Lab if you like." },
   { titleKey: "Door 4 · Friday treat", bodyKey: "Bring-or-buy something small to share — or promise one for Monday." },
   { titleKey: "Door 5 · Saturday cocoa", bodyKey: "Weekend surprise: try a new hot drink recipe and share a photo Monday." },
   { titleKey: "Door 6 · Sunday lights", bodyKey: "Weekend surprise: pick your favourite festive photo from the gallery." },
