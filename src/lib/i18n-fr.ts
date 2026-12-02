@@ -705,6 +705,24 @@ export const FR: Record<string, string> = {
   "Wish likes": "Likes sur les vœux",
   "Heart the wishes that warm the office.": "Cœur-likez les vœux qui réchauffent le bureau.",
 
+  "Tap a card to read what others wrote about them.":
+    "Touchez une carte pour lire ce que les autres ont écrit sur cette personne.",
+  "Tap a colleague above to see what others have written about them.":
+    "Touchez un collègue ci-dessus pour voir ce que les autres ont écrit sur lui.",
+  "What the team says": "Ce que dit l’équipe",
+  "No notes yet for this colleague.": "Pas encore de notes pour ce collègue.",
+  "To add your own note, use the form at the bottom of the page.":
+    "Pour ajouter votre note, utilisez le formulaire en bas de page.",
+  "Add a fun fact": "Ajouter une anecdote",
+  "Pick a colleague and write something nice or funny. Everyone can read it when they open that person’s card.":
+    "Choisissez un collègue et écrivez quelque chose de sympa ou drôle. Tout le monde peut le lire en ouvrant sa fiche.",
+  "About which colleague?": "À propos de quel collègue ?",
+  "Choose a name": "Choisir un nom",
+  "Your note": "Votre note",
+  "Sign in with your Fun Lab PIN to add a note about a colleague.":
+    "Connectez-vous avec votre PIN Fun Lab pour ajouter une note sur un collègue.",
+  "One note per colleague from you — edit here anytime. Signed in as":
+    "Une note par collègue de votre part — modifiez-la ici quand vous voulez. Connecté·e en tant que",
   "Tap a card to open their profile and team notes below.":
     "Touchez une carte pour voir le profil et les notes de l’équipe en dessous.",
   "Colleague profile": "Profil du collègue",

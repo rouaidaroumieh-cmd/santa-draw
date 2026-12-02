@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import { Overline, PageShell } from "@/components/Chrome";
+import ParticipantAddNoteSection from "@/components/participants/ParticipantAddNoteSection";
 import ParticipantDetailPanel from "@/components/participants/ParticipantDetailPanel";
 import { CampaignProgress } from "@/components/Stats";
 import { SELECTIONS_PER_PARTICIPANT, participantStats, type ParticipantStat } from "@/lib/draw-engine";
@@ -29,6 +30,7 @@ export default function ParticipantsPage() {
   const stats = participantStats(state);
   const editable = Object.keys(state.results).length === 0;
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [notesRefreshKey, setNotesRefreshKey] = useState(0);
   const selected = useMemo(
     () => (selectedId ? (stats.find((p) => p.id === selectedId) ?? null) : null),
     [selectedId, stats],
@@ -83,7 +85,7 @@ export default function ParticipantsPage() {
                     )}
               </p>
               <p className="mt-2 text-[0.88rem] text-ivory/55">
-                {t("Tap a card to open their profile and team notes below.")}
+                {t("Tap a card to read what others wrote about them.")}
               </p>
 
               <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -104,7 +106,7 @@ export default function ParticipantsPage() {
               <div className="mt-12 scroll-mt-28" id="participant-detail">
                 <Overline>{t("Colleague profile")}</Overline>
                 <div className="mt-5">
-                  <ParticipantDetailPanel state={state} selected={selected} />
+                  <ParticipantDetailPanel state={state} selected={selected} refreshKey={notesRefreshKey} />
                 </div>
               </div>
             </div>
@@ -124,6 +126,12 @@ export default function ParticipantsPage() {
           </div>
         </div>
       </section>
+
+      <ParticipantAddNoteSection
+        state={state}
+        stats={stats}
+        onSaved={() => setNotesRefreshKey((k) => k + 1)}
+      />
     </PageShell>
   );
 }
