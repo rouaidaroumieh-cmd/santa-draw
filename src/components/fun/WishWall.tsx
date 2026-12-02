@@ -6,7 +6,7 @@ import { useFunLab } from "@/components/fun-lab/FunLabContext";
 import WishReactions from "@/components/WishReactions";
 import type { WishReactionGroup } from "@/lib/wishes";
 import { useT } from "@/lib/language";
-import { useCampaign } from "@/lib/store";
+import { removeWish, useCampaign, useIsAdmin } from "@/lib/store";
 
 interface Wish {
   id: string;
@@ -23,6 +23,7 @@ export default function WishWall() {
   const t = useT();
   const { ready: funLabReady, name: funLabName } = useFunLab();
   const state = useCampaign();
+  const isAdmin = useIsAdmin();
   const names = state?.participants.map((p) => p.name) ?? [];
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [author, setAuthor] = useState("");
@@ -30,6 +31,7 @@ export default function WishWall() {
   const [sending, setSending] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   const loadWishes = useCallback(
     () =>
@@ -60,6 +62,17 @@ export default function WishWall() {
   const updateWishReactions = useCallback((wishId: string, reactions: WishReactionGroup[]) => {
     setWishes((prev) => prev.map((w) => (w.id === wishId ? { ...w, reactions } : w)));
   }, []);
+
+  const remove = async (id: string) => {
+    if (removingId) return;
+    setRemovingId(id);
+    const res = await removeWish(id);
+    if (!res.ok) {
+      setNotice({ tone: "error", text: t(res.error ?? "The wish could not be removed.") });
+    }
+    await loadWishes();
+    setRemovingId(null);
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -194,11 +207,23 @@ export default function WishWall() {
             >
               <div className="flex flex-col gap-3">
                 {wishes.map((w) => (
-                  <article key={w.id} className="paper px-4 py-3.5 sm:px-5 sm:py-4" style={{ borderRadius: 2 }}>
-                    <p className="font-display text-[1.05rem] italic leading-snug text-[#173D32]">
-                      “{w.message}”
-                    </p>
-                    <p className="label mt-2.5 text-[#B08F4C]">— {w.author}</p>
+                  <article key={w.id} className="paper px-4 py-3 sm:px-4 sm:py-3" style={{ borderRadius: 2 }}>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 flex-1 font-display text-[1.05rem] italic leading-snug text-[#173D32]">
+                        “{w.message}”
+                      </p>
+                      {isAdmin ? (
+                        <button
+                          type="button"
+                          className="label shrink-0 text-[0.6rem] text-[#7A1F2B] underline underline-offset-2 hover:text-[#A33444] disabled:opacity-50"
+                          disabled={removingId === w.id}
+                          onClick={() => void remove(w.id)}
+                        >
+                          {t("Delete")}
+                        </button>
+                      ) : null}
+                    </div>
+                    <p className="label mt-1.5 text-[#5C4A1F]">— {w.author}</p>
                     <WishReactions
                       wishId={w.id}
                       reactions={w.reactions ?? []}

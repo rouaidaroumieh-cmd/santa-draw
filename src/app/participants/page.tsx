@@ -128,12 +128,6 @@ export default function ParticipantsPage() {
         refreshKey={notesRefreshKey}
         onClose={() => setSelectedId(null)}
       />
-
-      <ParticipantAddNoteSection
-        state={state}
-        stats={stats}
-        onSaved={() => setNotesRefreshKey((k) => k + 1)}
-      />
     </PageShell>
   );
 }

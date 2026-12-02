@@ -93,7 +93,10 @@ function AddNoteForm({
   };
 
   return (
-    <div className="paper gold-frame px-6 py-7" style={{ borderRadius: 2 }}>
+    <div
+      className="paper gold-frame px-6 py-7 bg-no-repeat"
+      style={{ borderRadius: 2, backgroundSize: "100% auto" }}
+    >
       {!ready ? (
         <p className="text-[0.9rem] text-[#6E6A5E]">{t("Loading…")}</p>
       ) : !name ? (

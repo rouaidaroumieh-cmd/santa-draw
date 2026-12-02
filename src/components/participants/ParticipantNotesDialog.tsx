@@ -58,9 +58,7 @@ export default function ParticipantNotesDialog({
     if (!selected || removing) return;
     setRemoving(authorName);
     const res = await removeParticipantNote(selected.id, authorName);
-    if (!res.ok) {
-      /* keep dialog open; optional: could surface toast */
-    } else if (selected) {
+    if (res.ok && selected) {
       await loadNotes(selected.id);
     }
     setRemoving(null);
@@ -70,6 +68,7 @@ export default function ParticipantNotesDialog({
     <Dialog
       open={open && !!selected}
       onClose={onClose}
+      scrollable
       eyebrow={selected?.role ?? ""}
       title={selected?.name ?? ""}
       actions={
@@ -79,17 +78,17 @@ export default function ParticipantNotesDialog({
       }
     >
       {selected ? (
-        <div className="flex flex-col gap-5">
-          <div className="flex items-start gap-4">
-            <Avatar id={selected.id} name={selected.name} photo={state.photos[selected.id]} size={72} />
-            <div className="min-w-0 flex-1 text-[0.88rem] leading-relaxed text-[#4A463C]">
+        <div className="flex min-h-0 flex-1 flex-col gap-2">
+          <div className="flex shrink-0 items-start gap-3">
+            <Avatar id={selected.id} name={selected.name} photo={state.photos[selected.id]} size={56} />
+            <div className="min-w-0 flex-1 text-[0.85rem] leading-snug text-[#4A463C]">
               <p>
                 {t("Selection {ordinal} of three · {remaining} chance(s) left", {
                   ordinal: ordinal(selected.selected, lang),
                   remaining: selected.remaining,
                 })}
               </p>
-              <p className="mt-1 text-[#6E6A5E]">
+              <p className="mt-0.5 text-[#6E6A5E]">
                 {selected.dates.length === 0
                   ? t("No draw day revealed yet.")
                   : t("Draw days: {dates}", {
@@ -99,36 +98,41 @@ export default function ParticipantNotesDialog({
             </div>
           </div>
 
-          <div className="rule-solid pt-4">
+          <div className="shrink-0 pt-1">
             <Overline>{t("What colleagues shared")}</Overline>
-            {notes.length === 0 ? (
-              <p className="mt-3 text-[0.9rem] text-[#6E6A5E]">{t("No hints yet for this colleague.")}</p>
-            ) : (
-              <ul className="mt-3 flex max-h-[min(50vh,320px)] flex-col gap-3 overflow-y-auto pr-1">
-                {notes.map((note) => (
-                  <li key={note.authorName} className="rounded-sm border border-[rgba(110,106,94,0.22)] bg-[rgba(255,252,245,0.65)] px-4 py-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p className="label text-[#173D32] capitalize">{note.authorName}</p>
-                      {isAdmin ? (
-                        <button
-                          type="button"
-                          className="label text-[0.65rem] text-[#7A1F2B] underline underline-offset-2 hover:text-[#A33444] disabled:opacity-50"
-                          disabled={removing === note.authorName}
-                          onClick={() => void removeNote(note.authorName)}
-                        >
-                          {t("Delete")}
-                        </button>
-                      ) : null}
-                    </div>
-                    <p className="mt-1.5 text-[0.95rem] leading-relaxed text-[#173D32]">{note.message}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="mt-3 text-[0.85rem] text-[#6E6A5E]">
-              {t("To add your own hint, use the form at the bottom of the page.")}
-            </p>
           </div>
+
+          {notes.length === 0 ? (
+            <p className="shrink-0 text-[0.9rem] text-[#6E6A5E]">{t("No hints yet for this colleague.")}</p>
+          ) : (
+            <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain pr-0.5">
+              {notes.map((note) => (
+                <li
+                  key={note.authorName}
+                  className="rounded-sm border border-[rgba(110,106,94,0.22)] bg-[rgba(255,252,245,0.65)] px-3 py-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="label text-[0.72rem] text-[#173D32] capitalize">{note.authorName}</p>
+                    {isAdmin ? (
+                      <button
+                        type="button"
+                        className="label shrink-0 text-[0.6rem] text-[#7A1F2B] underline underline-offset-2 hover:text-[#A33444] disabled:opacity-50"
+                        disabled={removing === note.authorName}
+                        onClick={() => void removeNote(note.authorName)}
+                      >
+                        {t("Delete")}
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 text-[0.95rem] leading-snug text-[#173D32]">{note.message}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <p className="shrink-0 pt-1 text-[0.8rem] leading-snug text-[#6E6A5E]">
+            {t("To add your own hint, use the form at the bottom of the page.")}
+          </p>
         </div>
       ) : null}
     </Dialog>
