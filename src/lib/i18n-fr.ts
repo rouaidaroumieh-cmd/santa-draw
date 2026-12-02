@@ -727,9 +727,12 @@ export const FR: Record<string, string> = {
   "Help their Secret Santa": "Aider son Secret Santa",
   "Pick a colleague and share something you know about them — tastes, hobbies, little details — so their Secret Santa can choose a better gift. Everyone can read it when they open that person’s card.":
     "Choisissez un collègue et partagez ce que vous savez sur lui — goûts, hobbies, petits détails — pour aider son Secret Santa à mieux choisir un cadeau. Tout le monde peut lire en ouvrant sa carte.",
+  "Pick a colleague and share something you know about them — tastes, hobbies, little details. Hints help gift ideas on the draw and for Secret Santas where someone has one. Everyone in the Christmas draw is listed here (including colleagues who are not in the Secret Santa exchange). Everyone can read hints when they open that person’s card.":
+    "Choisissez un collègue et partagez ce que vous savez — goûts, hobbies, petits détails. Les indices aident pour le tirage et pour les Secret Santa quand il y en a un. Tous les collègues du tirage sont dans la liste (y compris ceux qui ne font pas partie de l’échange Secret Santa, ex. Elia et Yara Mezher). Les indices s’affichent en ouvrant leur fiche.",
   "Pick a colleague and write something nice or funny. Everyone can read it when they open that person’s card.":
     "Choisissez un collègue et écrivez quelque chose de sympa ou drôle. Tout le monde peut le lire en ouvrant sa fiche.",
   "About which colleague?": "À propos de quel collègue ?",
+  "{count} names": "{count} noms",
   "Choose a name": "Choisir un nom",
   "Your note": "Votre note",
   "Your hint": "Votre indice",

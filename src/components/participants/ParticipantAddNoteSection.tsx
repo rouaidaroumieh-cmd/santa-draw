@@ -5,14 +5,9 @@ import { Overline } from "@/components/Chrome";
 import FunLabLogin from "@/components/fun-lab/FunLabLogin";
 import { FunLabProvider, useFunLab } from "@/components/fun-lab/FunLabContext";
 import type { ParticipantStat } from "@/lib/draw-engine";
+import { hintSubjectChoicesFromStats } from "@/lib/participant-match";
 import { useT } from "@/lib/language";
 import type { CampaignState } from "@/lib/types";
-
-function participantIdForFunLabName(state: CampaignState, funLabName: string): string | null {
-  const needle = funLabName.trim().toLowerCase();
-  const hit = state.participants.find((p) => p.name.trim().toLowerCase() === needle);
-  return hit?.id ?? null;
-}
 
 function AddNoteForm({
   state,
@@ -30,12 +25,7 @@ function AddNoteForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const selfId = name ? participantIdForFunLabName(state, name) : null;
-
-  const choices = useMemo(
-    () => stats.filter((p) => p.id !== selfId).sort((a, b) => a.name.localeCompare(b.name)),
-    [stats, selfId],
-  );
+  const choices = useMemo(() => hintSubjectChoicesFromStats(stats, name), [stats, name]);
 
   const loadMine = useCallback(
     async (id: string) => {
@@ -108,23 +98,40 @@ function AddNoteForm({
         </>
       ) : (
         <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
-            <span className="label text-[#6E6A5E]">{t("About which colleague?")}</span>
-            <select
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-              className="border border-[rgba(23,61,50,0.25)] bg-white px-3 py-2 text-[#173D32]"
-              style={{ borderRadius: 2 }}
-              required
+          <div className="flex flex-col gap-2">
+            <span id="hint-subject-label" className="label text-[#6E6A5E]">
+              {t("About which colleague?")}{" "}
+              <span className="normal-case tracking-normal text-[#4A463C]">
+                ({t("{count} names", { count: choices.length })})
+              </span>
+            </span>
+            <div
+              role="radiogroup"
+              aria-labelledby="hint-subject-label"
+              className="flex max-h-[min(50vh,360px)] flex-wrap gap-2 overflow-y-auto overscroll-contain rounded-sm border border-[rgba(23,61,50,0.18)] bg-white/80 p-3"
             >
-              <option value="">{t("Choose a name")}</option>
-              {choices.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              {choices.map((p) => {
+                const selected = p.id === subjectId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setSubjectId(p.id)}
+                    className={`border px-3 py-1.5 text-[0.85rem] capitalize transition-colors ${
+                      selected
+                        ? "border-[#173D32] bg-[#173D32] text-ivory"
+                        : "border-[rgba(23,61,50,0.3)] text-[#173D32] hover:border-[#B08F4C]"
+                    }`}
+                    style={{ borderRadius: 2 }}
+                  >
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <label className="flex flex-col gap-1">
             <span className="label text-[#6E6A5E]">{t("Your hint")}</span>
@@ -174,12 +181,12 @@ export default function ParticipantAddNoteSection({
       <Overline>{t("Help their Secret Santa")}</Overline>
       <p className="mt-3 text-[0.92rem] leading-relaxed text-ivory/70">
         {t(
-          "Pick a colleague and share something you know about them — tastes, hobbies, little details — so their Secret Santa can choose a better gift. Everyone can read it when they open that person’s card.",
+          "Pick a colleague and share something you know about them — tastes, hobbies, little details. Hints help gift ideas on the draw and for Secret Santas where someone has one. Everyone in the Christmas draw is listed here (including colleagues who are not in the Secret Santa exchange). Everyone can read hints when they open that person’s card.",
         )}
       </p>
       <div className="mt-6 w-full">
         <FunLabProvider>
-          <AddNoteForm state={state} stats={stats} onSaved={onSaved} />
+            <AddNoteForm state={state} stats={stats} onSaved={onSaved} />
         </FunLabProvider>
       </div>
     </div>

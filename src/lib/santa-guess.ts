@@ -2,7 +2,10 @@
 
 import type { FunLabName } from "@/lib/fun-lab-roster";
 
-/** Not in the Secret Santa exchange (still in the calendar lucky draw / Fun Lab roster). */
+/**
+ * Not in the Secret Santa guess game (giver or receiver).
+ * They stay in the calendar draw, participant cards, and the hint form on /participants.
+ */
 export const SANTA_GUESS_EXCLUDED: readonly FunLabName[] = ["yara mezher", "elia"];
 
 export function isSantaGuessParticipant(name: string): boolean {
