@@ -76,7 +76,12 @@ function AddNoteForm({
       });
       const data = (await res.json().catch(() => null)) as { ok: boolean; error?: string } | null;
       if (!res.ok || !data?.ok) {
-        setError(data?.error ?? t("Could not save."));
+        const serverErr = data?.error ?? "";
+        if (res.status === 503 || serverErr.includes("database up to date")) {
+          setError(t("Notes are not available yet — the database needs the latest schema (participant_notes)."));
+        } else {
+          setError(serverErr || t("Could not save."));
+        }
         return;
       }
       onSaved();

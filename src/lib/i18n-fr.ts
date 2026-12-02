@@ -707,6 +707,8 @@ export const FR: Record<string, string> = {
 
   "Tap a card to read what others wrote about them.":
     "Touchez une carte pour lire ce que les autres ont écrit sur cette personne.",
+  "Notes are not available yet — the database needs the latest schema (participant_notes).":
+    "Les notes ne sont pas encore actives : la base de données doit être mise à jour (table participant_notes). Demandez à l’organisateur d’exécuter : DATABASE_URL=\"…\" npm run db:push",
   "Tap a colleague above to see what others have written about them.":
     "Touchez un collègue ci-dessus pour voir ce que les autres ont écrit sur lui.",
   "What the team says": "Ce que dit l’équipe",

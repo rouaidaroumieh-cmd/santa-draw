@@ -75,8 +75,8 @@ real campaign data is never touched, and the dev actions answer `404` when the v
 ## 3. Deploying (Vercel + Neon, free tiers)
 
 1. Create a free PostgreSQL database on [Neon](https://neon.tech) and copy its connection string.
-2. Create the tables once from your machine:
-   `DATABASE_URL="<neon url>" npx drizzle-kit push`
+2. Create or update the tables from your machine (run again after schema changes, e.g. `participant_notes`):
+   `DATABASE_URL="<neon url>" npm run db:push`
 3. Import the repository in [Vercel](https://vercel.com) and add the environment variables
    `DATABASE_URL`, `ADMIN_PASSWORD` (a long, unique password) and `CAMPAIGN_TIMEZONE`.
 4. Deploy, open the site, log in on **Admin**, replace the placeholder names, then start the

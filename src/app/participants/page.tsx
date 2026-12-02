@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import { Overline, PageShell } from "@/components/Chrome";
 import ParticipantAddNoteSection from "@/components/participants/ParticipantAddNoteSection";
-import ParticipantDetailPanel from "@/components/participants/ParticipantDetailPanel";
+import ParticipantNotesDialog from "@/components/participants/ParticipantNotesDialog";
 import { CampaignProgress } from "@/components/Stats";
 import { SELECTIONS_PER_PARTICIPANT, participantStats, type ParticipantStat } from "@/lib/draw-engine";
 import { formatDateShort, ordinal } from "@/lib/dates";
@@ -35,11 +35,6 @@ export default function ParticipantsPage() {
     () => (selectedId ? (stats.find((p) => p.id === selectedId) ?? null) : null),
     [selectedId, stats],
   );
-
-  useEffect(() => {
-    if (!selectedId) return;
-    document.getElementById("participant-detail")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [selectedId]);
 
   return (
     <PageShell current="participants">
@@ -98,17 +93,11 @@ export default function ParticipantsPage() {
                     lang={lang}
                     t={t}
                     selected={selectedId === p.id}
-                    onSelect={() => setSelectedId((cur) => (cur === p.id ? null : p.id))}
+                    onSelect={() => setSelectedId(p.id)}
                   />
                 ))}
               </div>
 
-              <div className="mt-12 scroll-mt-28" id="participant-detail">
-                <Overline>{t("Colleague profile")}</Overline>
-                <div className="mt-5">
-                  <ParticipantDetailPanel state={state} selected={selected} refreshKey={notesRefreshKey} />
-                </div>
-              </div>
             </div>
 
             <aside className="lg:sticky lg:top-28">
@@ -126,6 +115,14 @@ export default function ParticipantsPage() {
           </div>
         </div>
       </section>
+
+      <ParticipantNotesDialog
+        state={state}
+        selected={selected}
+        open={selectedId !== null}
+        refreshKey={notesRefreshKey}
+        onClose={() => setSelectedId(null)}
+      />
 
       <ParticipantAddNoteSection
         state={state}
