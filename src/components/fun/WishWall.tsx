@@ -215,7 +215,7 @@ export default function WishWall() {
               </div>
             </div>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   );
