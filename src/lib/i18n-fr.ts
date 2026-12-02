@@ -639,7 +639,6 @@ export const FR: Record<string, string> = {
   "Calendar imp": "Lutin du calendrier",
   "Kindness is the only wrapping paper that never rip.":
     "La gentillesse est le seul papier cadeau qui ne déchire pas.",
-  "Wish wall": "Mur des vœux",
   "Snow outside optional. Warm hearts inside: mandatory.":
     "Neige dehors : optionnel. Cœurs au chaud dedans : obligatoire.",
   "Office radiator": "Radiateur du bureau",
