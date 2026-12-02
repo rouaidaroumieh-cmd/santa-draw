@@ -1,6 +1,7 @@
 "use client";
 
 import { Overline, PageShell } from "@/components/Chrome";
+import EngagementInstructions from "@/components/EngagementInstructions";
 import ChristmasFactsDemo from "@/components/fun-lab/ChristmasFactsDemo";
 import DailyRiddleDemo from "@/components/fun-lab/DailyRiddleDemo";
 import ElfVoteDemo from "@/components/fun-lab/ElfVoteDemo";
@@ -49,6 +50,7 @@ function FunLabBody() {
   if (!name) {
     return (
       <div className="mx-auto max-w-[860px] px-5 py-14 sm:py-16">
+        <EngagementInstructions variant="fun-lab-guest" className="mb-8" />
         <FunLabLogin />
       </div>
     );
@@ -74,7 +76,11 @@ function FunLabBody() {
         </p>
       ) : null}
 
-      <div className="mx-auto flex max-w-[860px] flex-col gap-14 px-5 py-14 sm:py-16">
+      <div className="mx-auto max-w-[860px] px-5 pt-8">
+        <EngagementInstructions variant="fun-lab-signed-in" />
+      </div>
+
+      <div className="mx-auto flex max-w-[860px] flex-col gap-14 px-5 py-10 sm:py-14">
         <div id="daily-riddle">
           <LabSection
             title={t("Daily · Riddle of the day")}
@@ -189,7 +195,7 @@ export default function FunLabPage() {
           </p>
           <p className="mt-4 max-w-[640px] text-[0.9rem] leading-relaxed text-ivory/55">
             {t(
-              "How to test: unlock with your name + PIN, play once, then look at the live result. Nothing jumps to the next game — scroll when you are ready.",
+              "Start with the daily riddle and quote after you sign in — scroll down for polls, votes and games.",
             )}
           </p>
           <p className="mt-5">

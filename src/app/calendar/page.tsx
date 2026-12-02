@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Dialog from "@/components/Dialog";
 import { Overline, PageShell } from "@/components/Chrome";
+import EngagementInstructions from "@/components/EngagementInstructions";
 import { SELECTIONS_PER_PARTICIPANT, campaignStats } from "@/lib/draw-engine";
 import {
   formatDateLong,
@@ -104,7 +105,9 @@ export default function CalendarPage() {
         <div className="mx-auto max-w-[1240px]">
           <Overline>{t("The advent grid")}</Overline>
 
-          <div className="mt-6 hidden grid-cols-7 gap-2 md:grid">
+          <EngagementInstructions variant="calendar" className="mt-6" />
+
+          <div className="mt-8 hidden grid-cols-7 gap-2 md:grid">
             {weekdayHeaders.map((d, i) => (
               <div
                 key={d}
@@ -139,11 +142,15 @@ export default function CalendarPage() {
             })}
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               [t("Working day"), t("Three or four names are revealed and locked permanently.")],
               [t("Weekend"), t("No draw — Santa is taking a little Christmas break.")],
               [t("Upcoming"), t("Names stay sealed until the day itself.")],
+              [
+                t("Calendar surprise"),
+                t("Tap the card — upcoming, weekend, or open a completed day — to read the mini surprise."),
+              ],
             ].map(([title, body]) => (
               <div key={title} className="border-l border-[rgba(214,181,109,0.35)] pl-4">
                 <p className="label text-gold">{title}</p>

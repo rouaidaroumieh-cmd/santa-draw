@@ -562,6 +562,38 @@ export const FR: Record<string, string> = {
   "Go to Fun Lab — answer today": "Aller au Fun Lab — répondre aujourd’hui",
   "Preview on the home page — play in Fun Lab":
     "Aperçu sur l’accueil — à jouer dans le Fun Lab",
+  "This calendar shows the draw (locked names on working days) and a small surprise on every date. Surprises are free to open — no PIN. The riddle and quote require Fun Lab.":
+    "Ce calendrier affiche le tirage (noms verrouillés les jours ouvrés) et une petite surprise à chaque date. Les surprises s’ouvrent sans PIN. L’énigme et la citation passent par le Fun Lab.",
+  "Tap a grey “Upcoming” day or a weekend day to read that day’s mini surprise.":
+    "Touchez une case grise « À venir » ou un week-end pour lire la mini-surprise du jour.",
+  "Tap a golden “Completed” day to see who was drawn — the surprise is at the bottom of the same window.":
+    "Touchez une case dorée « Terminé » pour voir les tirés — la surprise est en bas de la même fenêtre.",
+  "For the daily riddle and quote, open":
+    "Pour l’énigme et la citation du jour, ouvrez",
+  "with your PIN — sections “Riddle of the day” and “Quote of the day”.":
+    "avec votre PIN — sections « Énigme du jour » et « Citation du jour ».",
+  "You are on Fun Lab — this is where you play. Sign in below with your roster name and PIN, then start with the daily riddle and quote at the top of the page.":
+    "Vous êtes sur le Fun Lab — c’est ici que l’on joue. Connectez-vous ci-dessous avec votre prénom (liste) et votre PIN, puis commencez par l’énigme et la citation en haut de la page.",
+  "Below: choose your name on the roster and enter your 4-digit PIN.":
+    "Ci-dessous : choisissez votre prénom sur la liste et saisissez votre PIN à 4 chiffres.",
+  "After login, at the top: one tap on the riddle answer, then one quote vote.":
+    "Après connexion, en haut : un clic sur la réponse à l’énigme, puis un vote citation.",
+  "Optional: “Light Secret Santa” reveals one colleague to treat (only you see it).":
+    "En option : « Secret Santa léger » révèle un collègue à gâter (visible seulement par vous).",
+  "Calendar surprises (no PIN):": "Surprises du calendrier (sans PIN) :",
+  "You are signed in. Do these two quick actions first (they reset each working day), then scroll for polls and games.":
+    "Vous êtes connecté·e. Faites d’abord ces deux actions (renouvelées chaque jour ouvré), puis faites défiler pour les sondages et jeux.",
+  " — pick one of four answers (locks after one try).":
+    " — choisissez une des quatre réponses (verrouillé après un essai).",
+  " — vote for one of three lines (locks after one vote).":
+    " — votez pour une des trois citations (verrouillé après un vote).",
+  "Optional: Secret Santa below, then polls and mini-games further down.":
+    "En option : Secret Santa plus bas, puis sondages et mini-jeux en descendant.",
+  "Go to Fun Lab — riddle and quote": "Aller au Fun Lab — énigme et citation",
+  "Tap the card — upcoming, weekend, or open a completed day — to read the mini surprise.":
+    "Touchez la case — à venir, week-end, ou ouvrez un jour déjà tiré — pour lire la mini-surprise.",
+  "Start with the daily riddle and quote after you sign in — scroll down for polls, votes and games.":
+    "Après connexion, commencez par l’énigme et la citation du jour — descendez pour les sondages, votes et jeux.",
   "Riddle of the day": "Énigme du jour",
   "Quote of the day": "Citation du jour",
   "Daily · Riddle of the day": "Quotidien · Énigme du jour",
