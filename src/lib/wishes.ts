@@ -12,4 +12,16 @@ export type WishReactionGroup = {
   names: string[];
 };
 
-export const WISH_REACTOR_STORAGE_KEY = "santa-wish-reactor";
+export type WishReactionPerson = {
+  name: string;
+  emoji: WishReactionEmoji;
+};
+
+/** One row per person per emoji — for “who reacted with what” lists. */
+export function flattenWishReactions(groups: WishReactionGroup[]): WishReactionPerson[] {
+  const out: WishReactionPerson[] = [];
+  for (const group of groups) {
+    for (const name of group.names) out.push({ name, emoji: group.emoji });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name) || a.emoji.localeCompare(b.emoji));
+}

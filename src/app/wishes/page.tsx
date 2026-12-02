@@ -1,6 +1,7 @@
 "use client";
 
 import { Overline, PageShell } from "@/components/Chrome";
+import { FunLabProvider } from "@/components/fun-lab/FunLabContext";
 import WishWall from "@/components/fun/WishWall";
 import { useT } from "@/lib/language";
 
@@ -25,7 +26,7 @@ export default function WishesPage() {
           </h1>
           <p className="mt-6 max-w-[560px] font-display text-[1.15rem] italic leading-relaxed text-ivory/80">
             {t("Leave a wish for the whole office — and read what everyone else wrote.")}{" "}
-            {t("React to wishes with emojis — everyone sees who reacted.")}
+            {t("React with emojis after your PIN — everyone sees who picked which emoji.")}
           </p>
         </div>
       </section>
@@ -33,7 +34,9 @@ export default function WishesPage() {
       <section id="wish-wall" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-16 sm:py-20">
         <Overline>{t("Wish wall")}</Overline>
         <div className="mt-7">
-          <WishWall />
+          <FunLabProvider>
+            <WishWall />
+          </FunLabProvider>
         </div>
       </section>
     </PageShell>

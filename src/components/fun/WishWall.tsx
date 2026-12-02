@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import FunLabLogin from "@/components/fun-lab/FunLabLogin";
+import { useFunLab } from "@/components/fun-lab/FunLabContext";
 import WishReactions from "@/components/WishReactions";
-import { WISH_REACTOR_STORAGE_KEY, type WishReactionGroup } from "@/lib/wishes";
+import type { WishReactionGroup } from "@/lib/wishes";
 import { useT } from "@/lib/language";
 import { useCampaign } from "@/lib/store";
 
@@ -19,6 +21,7 @@ const REFRESH_MS = 30000;
 /** Visitors leave a Christmas wish. Each one appears on the wall straight away. */
 export default function WishWall() {
   const t = useT();
+  const { ready: funLabReady, name: funLabName } = useFunLab();
   const state = useCampaign();
   const names = state?.participants.map((p) => p.name) ?? [];
   const [wishes, setWishes] = useState<Wish[]>([]);
@@ -49,28 +52,10 @@ export default function WishWall() {
   );
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(WISH_REACTOR_STORAGE_KEY);
-      if (saved && names.some((n) => n.toLowerCase() === saved.toLowerCase())) setAuthor(saved);
-    } catch {
-      /* private browsing */
-    }
-  }, [names]);
-
-  useEffect(() => {
     void loadWishes();
     const timer = setInterval(() => void loadWishes(), REFRESH_MS);
     return () => clearInterval(timer);
   }, [loadWishes]);
-
-  useEffect(() => {
-    if (!author) return;
-    try {
-      localStorage.setItem(WISH_REACTOR_STORAGE_KEY, author);
-    } catch {
-      /* ignore */
-    }
-  }, [author]);
 
   const updateWishReactions = useCallback((wishId: string, reactions: WishReactionGroup[]) => {
     setWishes((prev) => prev.map((w) => (w.id === wishId ? { ...w, reactions } : w)));
@@ -155,10 +140,7 @@ export default function WishWall() {
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[0.82rem] text-[#6E6A5E]">
-            {t("Your wish appears on the wall straight away.")}{" "}
-            {t("The same name is used when you react with emojis below.")}
-          </p>
+          <p className="text-[0.82rem] text-[#6E6A5E]">{t("Your wish appears on the wall straight away.")}</p>
           <button type="submit" className="btn btn-dark" disabled={sending}>
             {sending ? t("Sending…") : t("Send my wish")}
           </button>
@@ -182,6 +164,22 @@ export default function WishWall() {
           </p>
         ) : !loadError ? (
           <>
+            {funLabReady && !funLabName ? (
+              <div className="mb-4 flex flex-col gap-3">
+                <p className="text-[0.9rem] text-ivory/75">
+                  {t("Unlock with your PIN to react — everyone can see who picked which emoji.")}
+                </p>
+                <FunLabLogin />
+              </div>
+            ) : null}
+            {funLabReady && funLabName ? (
+              <p className="mb-3 text-[0.85rem] text-ivory/70">
+                {t("Signed in for reactions as")}{" "}
+                <span className="capitalize text-gold" style={{ fontWeight: 600 }}>
+                  {funLabName}
+                </span>
+              </p>
+            ) : null}
             <div className="flex items-baseline justify-between gap-3 px-0.5">
               <p className="label label-gold">
                 {t("{count} wishes", { count: wishes.length })}
@@ -204,11 +202,8 @@ export default function WishWall() {
                     <WishReactions
                       wishId={w.id}
                       reactions={w.reactions ?? []}
-                      reactor={author}
+                      sessionName={funLabName}
                       onReactionsChange={(reactions) => updateWishReactions(w.id, reactions)}
-                      onNeedReactor={() =>
-                        setNotice({ tone: "error", text: t("Pick your name above to react to a wish.") })
-                      }
                     />
                   </article>
                 ))}

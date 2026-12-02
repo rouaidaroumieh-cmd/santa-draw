@@ -591,8 +591,17 @@ export const FR: Record<string, string> = {
   "Tap to react — tap again to remove": "Touchez pour réagir — retouchez pour retirer",
   "No reactions yet.": "Pas encore de réactions.",
   "We could not load the wish wall.": "Impossible de charger le mur des vœux.",
+  "Unlock with your PIN to react to wishes.": "Déverrouillez avec votre PIN pour réagir aux vœux.",
+  "Unlock with your PIN above to add a reaction.": "Déverrouillez avec votre PIN ci-dessus pour réagir.",
+  "Unlock with your PIN to react — everyone can see who picked which emoji.":
+    "Déverrouillez avec votre PIN pour réagir — tout le monde voit qui a choisi quel emoji.",
+  "Signed in for reactions as": "Connecté·e pour les réactions en tant que",
+  "Reacting as": "Vous réagissez en tant que",
+  "Who reacted": "Qui a réagi",
   "React to wishes with emojis — everyone sees who reacted.":
     "Réagissez aux vœux avec des emojis — tout le monde voit qui a réagi.",
+  "React with emojis after your PIN — everyone sees who picked which emoji.":
+    "Réagissez avec des emojis après votre PIN — tout le monde voit qui a choisi quel emoji.",
   "Sending…": "Envoi…",
   "Send my wish": "Envoyer mon vœu",
   "No wishes yet. Be the first to write one!": "Pas encore de vœux. Soyez le premier à en écrire un !",
