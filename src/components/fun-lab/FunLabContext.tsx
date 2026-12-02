@@ -27,7 +27,7 @@ export type FunLabState = {
   challenge: { id: string; joined: string[]; done: string[] };
   dailyRiddle: Record<string, { date: string; choice: string; correct: boolean }>;
   quoteOfDay: Record<string, { date: string; quoteId: string }>;
-  secretSanta: Record<string, { assignee: string; revealedAt: string }>;
+  santaGuess: Record<string, { guesses: { santa: string; recipient: string }[]; finished: boolean }>;
   today: string;
   mine: {
     poll?: string;
@@ -43,7 +43,7 @@ export type FunLabState = {
     challenge?: { id: string; joined: boolean; done: boolean };
     dailyRiddle?: { date: string; choice: string; correct: boolean };
     quoteOfDay?: { date: string; quoteId: string };
-    secretSanta?: { assignee: string; revealedAt: string };
+    santaGuess?: { guesses: { santa: string; recipient: string }[]; finished: boolean };
   };
 };
 
@@ -72,7 +72,7 @@ const EMPTY_STATE: FunLabState = {
   challenge: { id: "", joined: [], done: [] },
   dailyRiddle: {},
   quoteOfDay: {},
-  secretSanta: {},
+  santaGuess: {},
   today: "",
   mine: {},
 };

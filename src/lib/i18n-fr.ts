@@ -594,6 +594,8 @@ export const FR: Record<string, string> = {
     "Touchez la case — à venir, week-end, ou ouvrez un jour déjà tiré — pour lire la mini-surprise.",
   "Start with the daily riddle and quote after you sign in — scroll down for polls, votes and games.":
     "Après connexion, commencez par l’énigme et la citation du jour — descendez pour les sondages, votes et jeux.",
+  "Sign in below — we will scroll to “{section}” as soon as you are connected.":
+    "Connectez-vous ci-dessous — nous vous amènerons à « {section} » dès que vous serez connecté·e.",
   "Riddle of the day": "Énigme du jour",
   "Quote of the day": "Citation du jour",
   "Daily · Riddle of the day": "Quotidien · Énigme du jour",
@@ -638,8 +640,38 @@ export const FR: Record<string, string> = {
   "Open the weekend surprise for {date}": "Ouvrir la surprise du week-end du {date}",
   "Today’s riddle answer is locked.": "La réponse à l’énigme du jour est verrouillée.",
   "Today’s quote vote is locked.": "Le vote citation du jour est verrouillé.",
-  "Your Secret Santa match is already revealed — one reveal only.":
-    "Votre Secret Santa est déjà révélé — une seule fois.",
+  "Your Secret Santa guesses are locked.": "Vos devinettes Secret Santa sont verrouillées.",
+  "Guess the Secret Santas": "Devinez les Secret Santa",
+  "Daily · Guess the Secret Santas": "Quotidien · Devinez les Secret Santa",
+  "Who do you think secretly gifts whom? Add up to eight pairings, then Finish — your ballot appears on the public guesses page.":
+    "Qui offre secrètement à qui ? Ajoutez jusqu’à huit paires, puis Terminer — votre bulletin apparaît sur la page publique des devinettes.",
+  "Add pairings like “X is Secret Santa for Y”. Up to {max} pairs. Tap Finish to lock — then everyone can see your guesses on the results page.":
+    "Ajoutez des paires du type « X est Secret Santa de Y ». Jusqu’à {max} paires. Terminez pour verrouiller — tout le monde verra vos choix sur la page résultats.",
+  "View everyone’s guesses": "Voir les devinettes de tout le monde",
+  "Secret Santa (giver)": "Secret Santa (donneur)",
+  "Gifts (receiver)": "Offre à (receveur)",
+  "Add pairing": "Ajouter une paire",
+  "No pairings yet.": "Aucune paire pour l’instant.",
+  "Your guesses are locked. See the full wall on the results page.":
+    "Vos devinettes sont verrouillées. Voir le mur complet sur la page résultats.",
+  "Finish and publish": "Terminer et publier",
+  "Santa guesses": "Devinettes Santa",
+  "Secret Santa guesses": "Devinettes Secret Santa",
+  "Each colleague adds pairings in Fun Lab (with PIN), then taps Finish. This page lists everyone’s published guesses — who thinks X is Santa for Y.":
+    "Chaque collègue ajoute des paires dans le Fun Lab (PIN), puis valide. Cette page liste toutes les devinettes publiées — qui pense que X est le Santa de Y.",
+  "Add your guesses in Fun Lab": "Ajouter vos devinettes dans le Fun Lab",
+  "{count} of 20 published ballots": "{count} bulletins publiés sur 20",
+  "Most popular pairings": "Paires les plus citées",
+  "{count} guesses": "{count} devinettes",
+  "By colleague": "Par collègue",
+  "No published guesses yet.": "Aucune devinette publiée pour l’instant.",
+  "Add at least one pairing before finishing.": "Ajoutez au moins une paire avant de terminer.",
+  "Optional: guess Secret Santa pairings, then read": "En option : devinez les paires Secret Santa, puis lisez",
+  "everyone’s guesses": "les devinettes de tous",
+  " — add pairings, Finish, then see": " — ajoutez des paires, Terminez, puis consultez",
+  "the public wall": "le mur public",
+  "Optional: Secret Santa guesses in Fun Lab, or a calendar surprise in":
+    "En option : devinettes Secret Santa dans le Fun Lab, ou une surprise calendrier dans",
   "No riddle is scheduled for today.": "Pas d’énigme prévue aujourd’hui.",
   "Wish likes": "Likes sur les vœux",
   "Heart the wishes that warm the office.": "Cœur-likez les vœux qui réchauffent le bureau.",

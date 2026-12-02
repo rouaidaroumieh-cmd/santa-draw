@@ -34,10 +34,13 @@ import { getCampaignToday } from "@/server/campaign";
 import {
   asDailyRiddleBallot,
   asQuoteBallot,
-  asSecretSantaAssignment,
-  deriveSecretSantaTarget,
   isRiddleAnswerCorrect,
 } from "@/server/daily-engagement";
+import {
+  MAX_SANTA_GUESSES,
+  type SantaGuessBallot,
+  type SantaGuessPublicResults,
+} from "@/lib/santa-guess";
 
 const HIGHER_SCORE_GAMES = [
   "guess-elf",
@@ -68,7 +71,7 @@ export type FunLabPublicState = {
   challenge: { id: FunLabChallengeId; joined: string[]; done: string[] };
   dailyRiddle: Record<string, DailyRiddleBallot>;
   quoteOfDay: Record<string, QuoteOfDayBallot>;
-  secretSanta: Record<string, SecretSantaAssignment>;
+  santaGuess: Record<string, SantaGuessBallot>;
   today: string;
   mine: {
     poll?: string;
@@ -84,13 +87,12 @@ export type FunLabPublicState = {
     challenge?: { id: FunLabChallengeId; joined: boolean; done: boolean };
     dailyRiddle?: DailyRiddleBallot;
     quoteOfDay?: QuoteOfDayBallot;
-    secretSanta?: SecretSantaAssignment;
+    santaGuess?: SantaGuessBallot;
   };
 };
 
 type DailyRiddleBallot = { date: string; choice: string; correct: boolean };
 type QuoteOfDayBallot = { date: string; quoteId: string };
-type SecretSantaAssignment = { assignee: FunLabName; revealedAt: string };
 
 function asString(value: unknown): string | null {
   return typeof value === "string" ? value : null;
@@ -189,7 +191,7 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
   const officeHoroscope: Record<string, HoroscopeBallot> = {};
   const dailyRiddle: Record<string, DailyRiddleBallot> = {};
   const quoteOfDay: Record<string, QuoteOfDayBallot> = {};
-  const secretSanta: Record<string, SecretSantaAssignment> = {};
+  const santaGuess: Record<string, SantaGuessBallot> = {};
   const joined: string[] = [];
   const done: string[] = [];
   let mineChallenge: FunLabPublicState["mine"]["challenge"];
@@ -241,9 +243,9 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
     } else if (row.game === "quote-of-day") {
       const ballot = asQuoteBallot(row.value);
       if (ballot) quoteOfDay[row.voterName] = ballot;
-    } else if (row.game === "secret-santa") {
-      const assignment = asSecretSantaAssignment(row.value);
-      if (assignment) secretSanta[row.voterName] = assignment;
+    } else if (row.game === "santa-guess") {
+      const ballot = asSantaGuessBallot(row.value);
+      if (ballot) santaGuess[row.voterName] = ballot;
     }
   }
 
@@ -262,7 +264,7 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
     if (mineChallenge) mine.challenge = mineChallenge;
     if (dailyRiddle[voter]) mine.dailyRiddle = dailyRiddle[voter];
     if (quoteOfDay[voter]) mine.quoteOfDay = quoteOfDay[voter];
-    if (secretSanta[voter]) mine.secretSanta = secretSanta[voter];
+    if (santaGuess[voter]) mine.santaGuess = santaGuess[voter];
   }
 
   return {
@@ -279,7 +281,7 @@ export async function loadFunLabState(voter: FunLabName | null): Promise<FunLabP
     challenge: { id: todayId, joined, done },
     dailyRiddle,
     quoteOfDay,
-    secretSanta,
+    santaGuess,
     today,
     mine,
   };
@@ -350,8 +352,11 @@ export async function saveFunLabVote(
         return { ok: false, error: "Today’s quote vote is locked.", status: 409 };
       }
     }
-    if (game === "secret-santa" && existing.length > 0) {
-      return { ok: false, error: "Your Secret Santa match is already revealed — one reveal only.", status: 409 };
+    if (game === "santa-guess" && existing.length > 0) {
+      const prior = asSantaGuessBallot(existing[0].value);
+      if (prior?.finished) {
+        return { ok: false, error: "Your Secret Santa guesses are locked.", status: 409 };
+      }
     }
 
     // Scores: keep personal best only (memory = fewer moves; others = higher score).
@@ -558,17 +563,77 @@ function normalizeValue(
     };
   }
 
-  if (game === "secret-santa") {
-    return {
-      ok: true,
-      value: {
-        assignee: deriveSecretSantaTarget(ctx.voter),
-        revealedAt: new Date().toISOString(),
-      } satisfies SecretSantaAssignment,
-    };
+  if (game === "santa-guess") {
+    const ballot = asSantaGuessBallot(value);
+    if (ballot.finished) {
+      if (ballot.guesses.length === 0) {
+        return { ok: false, error: "Add at least one pairing before finishing.", status: 400 };
+      }
+      return { ok: true, value: { guesses: ballot.guesses, finished: true as const } };
+    }
+    return { ok: true, value: { guesses: ballot.guesses, finished: false as const } };
   }
 
   return { ok: false, error: "Unknown Fun Lab game.", status: 400 };
+}
+
+function asSantaGuessBallot(value: unknown): SantaGuessBallot {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { guesses: [], finished: false };
+  }
+  const obj = value as Record<string, unknown>;
+  const finished = isFinishedFlag(obj.finished);
+  const raw = obj.guesses;
+  if (!Array.isArray(raw)) return { guesses: [], finished };
+  const guesses: SantaGuessBallot["guesses"] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const row = item as Record<string, unknown>;
+    const santa = typeof row.santa === "string" ? row.santa.trim().toLowerCase() : "";
+    const recipient = typeof row.recipient === "string" ? row.recipient.trim().toLowerCase() : "";
+    if (!isFunLabName(santa) || !isFunLabName(recipient) || santa === recipient) continue;
+    const key = `${santa}\0${recipient}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    guesses.push({ santa, recipient });
+    if (guesses.length >= MAX_SANTA_GUESSES) break;
+  }
+  return { guesses, finished };
+}
+
+/** Finished Secret Santa guess ballots for the public wall. */
+export async function loadSantaGuessPublicResults(): Promise<SantaGuessPublicResults> {
+  const state = await loadFunLabState(null);
+  const guessers = Object.entries(state.santaGuess)
+    .filter(([, ballot]) => ballot.finished && ballot.guesses.length > 0)
+    .map(([name, ballot]) => ({
+      name,
+      photo: rosterPhoto(name),
+      guesses: ballot.guesses,
+      finished: true,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const pairCounts = new Map<string, number>();
+  for (const row of guessers) {
+    for (const g of row.guesses) {
+      const key = `${g.santa}\0${g.recipient}`;
+      pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1);
+    }
+  }
+  const pairTally = [...pairCounts.entries()]
+    .map(([key, count]) => {
+      const [santa, recipient] = key.split("\0");
+      return { santa: santa!, recipient: recipient!, count };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    guessers,
+    finishedCount: guessers.length,
+    pairTally,
+  };
 }
 
 /** Aggregated Fun Lab results for the public home widgets (no voter identities). */

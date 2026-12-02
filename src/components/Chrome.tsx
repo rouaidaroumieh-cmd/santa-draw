@@ -16,6 +16,7 @@ export type SectionKey =
   | "games"
   | "fun"
   | "fun-lab"
+  | "santa-guesses"
   | "admin";
 
 const NAV: { key: SectionKey; href: string; label: string }[] = [
@@ -25,6 +26,7 @@ const NAV: { key: SectionKey; href: string; label: string }[] = [
   { key: "wishes", href: "/wishes", label: "Wishes" },
   { key: "games", href: "/games", label: "Games" },
   { key: "fun", href: "/fun-lab", label: "Fun" },
+  { key: "santa-guesses", href: "/fun-lab/santa-guesses", label: "Santa guesses" },
 ];
 
 const LANGUAGES: { code: Lang; label: string }[] = [

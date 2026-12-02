@@ -7,7 +7,6 @@ import {
   type DailyRiddle,
   type CalendarSurprise,
 } from "@/lib/daily-engagement-content";
-import { FUN_LAB_NAMES, type FunLabName } from "@/lib/fun-lab-roster";
 import { getCampaignToday } from "@/server/campaign";
 
 /** Correct option id per draw day — kept server-side so riddles stay fair. */
@@ -41,8 +40,6 @@ export type DailyRiddleBallot = { date: string; choice: string; correct: boolean
 
 export type QuoteOfDayBallot = { date: string; quoteId: string };
 
-export type SecretSantaAssignment = { assignee: FunLabName; revealedAt: string };
-
 export function isRiddleAnswerCorrect(date: string, choice: string): boolean {
   return RIDDLE_ANSWERS[date] === choice;
 }
@@ -63,19 +60,6 @@ export async function resolveEngagementToday(): Promise<string> {
   return getCampaignToday();
 }
 
-/** Stable lightweight Secret Santa: each giver gets one recipient, never themselves. */
-export function deriveSecretSantaTarget(giver: FunLabName): FunLabName {
-  const names = [...FUN_LAB_NAMES].sort((a, b) => a.localeCompare(b));
-  const index = names.indexOf(giver);
-  if (index < 0) return names[0]!;
-  const offset = 7; // coprime step on 20 names
-  let target = names[(index + offset) % names.length]!;
-  if (target === giver) {
-    target = names[(index + offset + 1) % names.length]!;
-  }
-  return target;
-}
-
 export function asDailyRiddleBallot(value: unknown): DailyRiddleBallot | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const obj = value as Record<string, unknown>;
@@ -89,13 +73,4 @@ export function asQuoteBallot(value: unknown): QuoteOfDayBallot | null {
   const obj = value as Record<string, unknown>;
   if (typeof obj.date !== "string" || typeof obj.quoteId !== "string") return null;
   return { date: obj.date, quoteId: obj.quoteId };
-}
-
-export function asSecretSantaAssignment(value: unknown): SecretSantaAssignment | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const obj = value as Record<string, unknown>;
-  if (typeof obj.assignee !== "string" || typeof obj.revealedAt !== "string") return null;
-  const assignee = obj.assignee.trim().toLowerCase();
-  if (!(FUN_LAB_NAMES as readonly string[]).includes(assignee)) return null;
-  return { assignee: assignee as FunLabName, revealedAt: obj.revealedAt };
 }

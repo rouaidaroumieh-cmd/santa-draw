@@ -63,7 +63,13 @@ export default function EngagementInstructions({ variant, className = "" }: Prop
         <ol className={`mt-4 flex max-w-[720px] list-decimal flex-col gap-2 pl-5 text-[0.92rem] leading-relaxed ${stepClass}`}>
           <li>{t("Below: choose your name on the roster and enter your 4-digit PIN.")}</li>
           <li>{t("After login, at the top: one tap on the riddle answer, then one quote vote.")}</li>
-          <li>{t("Optional: “Light Secret Santa” reveals one colleague to treat (only you see it).")}</li>
+          <li>
+            {t("Optional: guess Secret Santa pairings, then read")}{" "}
+            <Link href="/fun-lab/santa-guesses" className={linkClass}>
+              {t("everyone’s guesses")}
+            </Link>
+            .
+          </li>
           <li>
             {t("Calendar surprises (no PIN):")}{" "}
             <Link href="/calendar" className={linkClass}>
@@ -86,7 +92,16 @@ export default function EngagementInstructions({ variant, className = "" }: Prop
             </a>
             {t(" — vote for one of three lines (locks after one vote).")}
           </li>
-          <li>{t("Optional: Secret Santa below, then polls and mini-games further down.")}</li>
+          <li>
+            <a href="#santa-guess" className={linkClass}>
+              {t("Guess the Secret Santas")}
+            </a>
+            {t(" — add pairings, Finish, then see")}{" "}
+            <Link href="/fun-lab/santa-guesses" className={linkClass}>
+              {t("the public wall")}
+            </Link>
+            .
+          </li>
         </ol>
       ) : (
         <ol className={`mt-4 flex max-w-[720px] list-decimal flex-col gap-2 pl-5 text-[0.92rem] leading-relaxed ${stepClass}`}>
@@ -100,7 +115,7 @@ export default function EngagementInstructions({ variant, className = "" }: Prop
           <li>{t("Sign in with your first name (as on the roster) and your 4-digit PIN.")}</li>
           <li>{t("At the top: tap one answer for the riddle, then vote for one quote.")}</li>
           <li>
-            {t("Optional: Secret Santa in Fun Lab, or a calendar surprise in")}{" "}
+            {t("Optional: Secret Santa guesses in Fun Lab, or a calendar surprise in")}{" "}
             <Link href="/calendar" className={linkClass}>
               {t("Calendar")}
             </Link>

@@ -38,7 +38,7 @@ export const FUN_LAB_GAMES = [
   "challenge",
   "daily-riddle",
   "quote-of-day",
-  "secret-santa",
+  "santa-guess",
   "memory-match",
   "guess-elf",
   "og-facts",

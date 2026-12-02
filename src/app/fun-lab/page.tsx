@@ -6,16 +6,30 @@ import ChristmasFactsDemo from "@/components/fun-lab/ChristmasFactsDemo";
 import DailyRiddleDemo from "@/components/fun-lab/DailyRiddleDemo";
 import ElfVoteDemo from "@/components/fun-lab/ElfVoteDemo";
 import QuoteOfDayDemo from "@/components/fun-lab/QuoteOfDayDemo";
-import SecretSantaDemo from "@/components/fun-lab/SecretSantaDemo";
+import SantaGuessDemo from "@/components/fun-lab/SantaGuessDemo";
 import { FunLabProvider, useFunLab } from "@/components/fun-lab/FunLabContext";
 import FunLabLogin from "@/components/fun-lab/FunLabLogin";
 import GuessElfDemo from "@/components/fun-lab/GuessElfDemo";
 import MemoryMatchDemo from "@/components/fun-lab/MemoryMatchDemo";
 import MostLikelyDemo from "@/components/fun-lab/MostLikelyDemo";
 import PollDemo from "@/components/fun-lab/PollDemo";
+import { useScrollToHashWhen } from "@/hooks/useScrollToHashWhen";
 import { useT } from "@/lib/language";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+
+const FUN_LAB_HASH_TARGETS: Record<string, string> = {
+  "daily-riddle": "Daily · Riddle of the day",
+  "quote-of-day": "Daily · Quote of the day",
+  "santa-guess": "Daily · Guess the Secret Santas",
+};
+
+function funLabHashSectionLabel(hash: string, t: (key: string) => string): string | null {
+  const id = hash.replace(/^#/, "").trim();
+  if (!id) return null;
+  const key = FUN_LAB_HASH_TARGETS[id];
+  return key ? t(key) : null;
+}
 
 function LabSection({
   title,
@@ -38,6 +52,20 @@ function LabSection({
 function FunLabBody() {
   const t = useT();
   const { ready, name, logout, error } = useFunLab();
+  const [locationHash, setLocationHash] = useState("");
+  const [pendingHashLabel, setPendingHashLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      setLocationHash(window.location.hash);
+      setPendingHashLabel(funLabHashSectionLabel(window.location.hash, t));
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [t]);
+
+  useScrollToHashWhen(ready && Boolean(name), locationHash);
 
   if (!ready) {
     return (
@@ -50,6 +78,17 @@ function FunLabBody() {
   if (!name) {
     return (
       <div className="mx-auto max-w-[860px] px-5 py-14 sm:py-16">
+        {pendingHashLabel ? (
+          <p
+            role="status"
+            className="mb-6 border border-[rgba(214,181,109,0.4)] bg-[rgba(9,30,24,0.45)] px-4 py-3 text-[0.92rem] leading-relaxed text-ivory/85"
+            style={{ borderRadius: 2 }}
+          >
+            {t("Sign in below — we will scroll to “{section}” as soon as you are connected.", {
+              section: pendingHashLabel,
+            })}
+          </p>
+        ) : null}
         <EngagementInstructions variant="fun-lab-guest" className="mb-8" />
         <FunLabLogin />
       </div>
@@ -81,7 +120,7 @@ function FunLabBody() {
       </div>
 
       <div className="mx-auto flex max-w-[860px] flex-col gap-14 px-5 py-10 sm:py-14">
-        <div id="daily-riddle">
+        <div id="daily-riddle" className="scroll-mt-28">
           <LabSection
             title={t("Daily · Riddle of the day")}
             how={t(
@@ -92,7 +131,7 @@ function FunLabBody() {
           </LabSection>
         </div>
 
-        <div id="quote-of-day">
+        <div id="quote-of-day" className="scroll-mt-28">
           <LabSection
             title={t("Daily · Quote of the day")}
             how={t("Three lines to vote from. Pick the mood of the team — one vote per day.")}
@@ -101,14 +140,16 @@ function FunLabBody() {
           </LabSection>
         </div>
 
-        <LabSection
-          title={t("Daily · Light Secret Santa")}
-          how={t(
-            "Optional fun: reveal one colleague to spoil. Private to your session — not displayed on the public home page.",
-          )}
-        >
-          <SecretSantaDemo />
-        </LabSection>
+        <div id="santa-guess" className="scroll-mt-28">
+          <LabSection
+            title={t("Daily · Guess the Secret Santas")}
+            how={t(
+              "Who do you think secretly gifts whom? Add up to eight pairings, then Finish — your ballot appears on the public guesses page.",
+            )}
+          >
+            <SantaGuessDemo />
+          </LabSection>
+        </div>
 
         <LabSection
           title={t("1 · Poll of the day")}
