@@ -4,7 +4,8 @@ export type OfficeGameSlug =
   | "horoscope"
   | "guess-movie"
   | "santa-sack"
-  | "spin-wheel";
+  | "spin-wheel"
+  | "pip-silent-night";
 
 /** Fun Lab server game ids for personal-best / personality storage. */
 export type OfficeGameScoreId =
@@ -15,12 +16,15 @@ export type OfficeGameScoreId =
 
 export type OfficeGameMeta = {
   slug: OfficeGameSlug;
-  scoreGame: OfficeGameScoreId;
+  /** Omitted for arcade embeds (no Fun Lab score). */
+  scoreGame?: OfficeGameScoreId;
   titleKey: string;
   blurbKey: string;
   questionsLabelKey: string;
   durationKey: string;
   accent: string;
+  /** Hub uses a wide widget card instead of the default tile. */
+  widget?: boolean;
 };
 
 export const OFFICE_GAMES: readonly OfficeGameMeta[] = [
@@ -59,6 +63,15 @@ export const OFFICE_GAMES: readonly OfficeGameMeta[] = [
     questionsLabelKey: "Endless spins",
     durationKey: "~1 min",
     accent: "#173D32",
+  },
+  {
+    slug: "pip-silent-night",
+    titleKey: "Pip and the Silent Night",
+    blurbKey: "Pixel platformer — Pip the elf must rescue Santa through three Christmas levels.",
+    questionsLabelKey: "3 levels · keyboard",
+    durationKey: "~15 min",
+    accent: "#1a3a5c",
+    widget: true,
   },
 ] as const;
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Overline, PageShell } from "@/components/Chrome";
 import GamesAuthGate from "@/components/office-games/GamesAuthGate";
+import PipSilentNightWidget from "@/components/office-games/PipSilentNightWidget";
 import { OFFICE_GAMES } from "@/lib/office-games/catalog";
 import { useT } from "@/lib/language";
 
@@ -31,7 +32,7 @@ function GamesHubBody() {
             )}
           </p>
           <p className="mt-5 inline-block border border-[rgba(214,181,109,0.45)] bg-[rgba(214,181,109,0.12)] px-4 py-2 label text-gold">
-            {t("4 Mini Games • Quick rounds • Endless Christmas Fun!")}
+            {t("5 Mini Games • Quick rounds • Endless Christmas Fun!")}
           </p>
           <p className="mt-4 max-w-[560px] text-[0.9rem] text-ivory/60">
             {t("PIN required — your best scores appear on the home leaderboards.")}
@@ -42,25 +43,31 @@ function GamesHubBody() {
       <section className="mx-auto max-w-[1240px] px-5 py-14 sm:py-16">
         <Overline>{t("Pick a game")}</Overline>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {OFFICE_GAMES.map((game) => (
-            <article
-              key={game.slug}
-              className="paper gold-frame flex flex-col gap-4 px-5 py-6"
-              style={{ borderRadius: 2 }}
-            >
-              <div className="h-1.5 w-16" style={{ background: game.accent }} aria-hidden />
-              <h2 className="text-[1.35rem] leading-snug text-[#173D32]" style={{ fontWeight: 600 }}>
-                {t(game.titleKey)}
-              </h2>
-              <p className="flex-1 text-[0.95rem] leading-relaxed text-[#3D3A30]">{t(game.blurbKey)}</p>
-              <p className="text-[0.85rem] text-[#6E6A5E]">
-                {t(game.questionsLabelKey)} · {t(game.durationKey)}
-              </p>
-              <Link href={`/games/${game.slug}`} className="btn btn-dark self-start">
-                {t("Play now")}
-              </Link>
-            </article>
-          ))}
+          {OFFICE_GAMES.map((game) =>
+            game.widget ? (
+              <div key={game.slug} className="sm:col-span-2 lg:col-span-3">
+                <PipSilentNightWidget />
+              </div>
+            ) : (
+              <article
+                key={game.slug}
+                className="paper gold-frame flex flex-col gap-4 px-5 py-6"
+                style={{ borderRadius: 2 }}
+              >
+                <div className="h-1.5 w-16" style={{ background: game.accent }} aria-hidden />
+                <h2 className="text-[1.35rem] leading-snug text-[#173D32]" style={{ fontWeight: 600 }}>
+                  {t(game.titleKey)}
+                </h2>
+                <p className="flex-1 text-[0.95rem] leading-relaxed text-[#3D3A30]">{t(game.blurbKey)}</p>
+                <p className="text-[0.85rem] text-[#6E6A5E]">
+                  {t(game.questionsLabelKey)} · {t(game.durationKey)}
+                </p>
+                <Link href={`/games/${game.slug}`} className="btn btn-dark self-start">
+                  {t("Play now")}
+                </Link>
+              </article>
+            ),
+          )}
         </div>
       </section>
 

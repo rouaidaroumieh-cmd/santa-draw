@@ -7,6 +7,7 @@ import GamesAuthGate from "@/components/office-games/GamesAuthGate";
 import GuessMovieGame from "@/components/office-games/GuessMovieGame";
 import HoroscopeGame from "@/components/office-games/HoroscopeGame";
 import SantaSackGame from "@/components/office-games/SantaSackGame";
+import PipSilentNightPlayer from "@/components/office-games/PipSilentNightPlayer";
 import SpinWheelGame from "@/components/office-games/SpinWheelGame";
 import { getOfficeGame, isOfficeGameSlug } from "@/lib/office-games/catalog";
 
@@ -17,12 +18,16 @@ export default function OfficeGamePage({ params }: { params: Promise<{ slug: str
   return (
     <PageShell current="games">
       <GamesAuthGate>
-        <section className="mx-auto max-w-[860px] px-5 py-12 sm:py-16">
-          {slug === "horoscope" ? <HoroscopeGame /> : null}
-          {slug === "guess-movie" ? <GuessMovieGame /> : null}
-          {slug === "santa-sack" ? <SantaSackGame /> : null}
-          {slug === "spin-wheel" ? <SpinWheelGame /> : null}
-        </section>
+        {slug === "pip-silent-night" ? (
+          <PipSilentNightPlayer />
+        ) : (
+          <section className="mx-auto max-w-[860px] px-5 py-12 sm:py-16">
+            {slug === "horoscope" ? <HoroscopeGame /> : null}
+            {slug === "guess-movie" ? <GuessMovieGame /> : null}
+            {slug === "santa-sack" ? <SantaSackGame /> : null}
+            {slug === "spin-wheel" ? <SpinWheelGame /> : null}
+          </section>
+        )}
       </GamesAuthGate>
     </PageShell>
   );
