@@ -2,27 +2,32 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { isSantaGuessPageOpen, MAX_SANTA_GUESSES, SANTA_GUESS_PUBLIC_PAGE_OPEN } from "@/lib/santa-guess";
+import {
+  isSantaGuessFunLabOpen,
+  isSantaGuessPageOpen,
+  MAX_SANTA_GUESSES,
+  SANTA_GUESS_PUBLIC_PAGE_OPEN,
+  SANTA_GUESS_SUBMIT_UNTIL,
+} from "@/lib/santa-guess";
 import { formatDateLong } from "@/lib/dates";
-import { useLang } from "@/lib/language";
-import { useT } from "@/lib/language";
+import { useLang, useT } from "@/lib/language";
 import { FUN_LAB_ROSTER, isFunLabName, type FunLabName } from "@/lib/fun-lab-roster";
 import { useFunLab } from "./FunLabContext";
 
-/** Guess Secret Santa pairings; Finish locks your ballot for everyone to read. */
+/** Guess Secret Santa pairings — editable until 19 Dec; public wall from 21 Dec. */
 export default function SantaGuessDemo() {
   const t = useT();
   const lang = useLang();
   const { vote, state } = useFunLab();
+  const canEdit = isSantaGuessFunLabOpen(state.today);
   const wallOpen = isSantaGuessPageOpen(state.today);
   const ballot = state.mine.santaGuess ?? { guesses: [], finished: false };
-  const locked = ballot.finished;
   const [santa, setSanta] = useState<FunLabName | "">("");
   const [recipient, setRecipient] = useState<FunLabName | "">("");
   const [busy, setBusy] = useState(false);
 
   const addPair = async () => {
-    if (locked || busy) return;
+    if (!canEdit || busy) return;
     if (!isFunLabName(santa) || !isFunLabName(recipient)) return;
     if (santa === recipient) return;
     if (ballot.guesses.length >= MAX_SANTA_GUESSES) return;
@@ -39,17 +44,10 @@ export default function SantaGuessDemo() {
   };
 
   const removePair = async (index: number) => {
-    if (locked || busy) return;
+    if (!canEdit || busy) return;
     const next = ballot.guesses.filter((_, i) => i !== index);
     setBusy(true);
     await vote("santa-guess", { guesses: next, finished: false });
-    setBusy(false);
-  };
-
-  const finish = async () => {
-    if (locked || busy || ballot.guesses.length === 0) return;
-    setBusy(true);
-    await vote("santa-guess", { guesses: ballot.guesses, finished: true });
     setBusy(false);
   };
 
@@ -59,8 +57,12 @@ export default function SantaGuessDemo() {
         <p className="label text-[#B08F4C]">{t("Guess the Secret Santas")}</p>
         <p className="mt-2 text-[0.9rem] leading-relaxed text-[#4A463C]">
           {t(
-            "Add pairings like “X is Secret Santa for Y”. Up to {max} pairs. Tap Finish to lock — then everyone can see your guesses on the results page.",
-            { max: MAX_SANTA_GUESSES },
+            "Add pairings like “X is Secret Santa for Y” (up to {max}). You can change your list until {submitDate}. Nobody else sees it before {wallDate}.",
+            {
+              max: MAX_SANTA_GUESSES,
+              submitDate: formatDateLong(SANTA_GUESS_SUBMIT_UNTIL, lang),
+              wallDate: formatDateLong(SANTA_GUESS_PUBLIC_PAGE_OPEN, lang),
+            },
           )}
         </p>
         {wallOpen ? (
@@ -78,7 +80,7 @@ export default function SantaGuessDemo() {
         )}
       </div>
 
-      {!locked ? (
+      {canEdit ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="flex min-w-[140px] flex-1 flex-col gap-1">
             <span className="label text-[#6E6A5E]">{t("Secret Santa (giver)")}</span>
@@ -116,7 +118,13 @@ export default function SantaGuessDemo() {
             {t("Add pairing")}
           </button>
         </div>
-      ) : null}
+      ) : (
+        <p className="text-[0.88rem] text-[#6E6A5E]">
+          {t("Submissions closed on {date}.", {
+            date: formatDateLong(SANTA_GUESS_SUBMIT_UNTIL, lang),
+          })}
+        </p>
+      )}
 
       {ballot.guesses.length === 0 ? (
         <p className="text-[0.88rem] text-[#6E6A5E]">{t("No pairings yet.")}</p>
@@ -133,7 +141,7 @@ export default function SantaGuessDemo() {
                 <span className="text-[#6E6A5E]"> → </span>
                 <span className="font-medium">{g.recipient}</span>
               </span>
-              {!locked ? (
+              {canEdit ? (
                 <button type="button" className="text-[0.82rem] text-[#6E6A5E] underline" onClick={() => void removePair(i)}>
                   {t("Remove")}
                 </button>
@@ -143,22 +151,13 @@ export default function SantaGuessDemo() {
         </ul>
       )}
 
-      {locked ? (
-        <p role="status" className="text-[0.9rem] text-[#173D32]">
-          {t("Your guesses are locked. See the full wall on the results page.")}
+      {canEdit && ballot.guesses.length > 0 ? (
+        <p role="status" className="text-[0.85rem] text-[#6E6A5E]">
+          {t("Saved automatically — you can still edit until {date}.", {
+            date: formatDateLong(SANTA_GUESS_SUBMIT_UNTIL, lang),
+          })}
         </p>
-      ) : (
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            className="btn btn-gold"
-            disabled={busy || ballot.guesses.length === 0}
-            onClick={() => void finish()}
-          >
-            {t("Finish and publish")}
-          </button>
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

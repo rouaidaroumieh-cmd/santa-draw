@@ -38,8 +38,8 @@ import {
 } from "@/server/daily-engagement";
 import {
   MAX_SANTA_GUESSES,
-  SANTA_GUESS_FUN_LAB_OPEN,
   SANTA_GUESS_PUBLIC_PAGE_OPEN,
+  SANTA_GUESS_SUBMIT_UNTIL,
   type SantaGuessBallot,
   type SantaGuessPublicResults,
 } from "@/lib/santa-guess";
@@ -297,10 +297,10 @@ export async function saveFunLabVote(
   if (!isFunLabGame(game)) return { ok: false, error: "Unknown Fun Lab game.", status: 400 };
 
   const today = await getCampaignToday();
-  if (game === "santa-guess" && today < SANTA_GUESS_FUN_LAB_OPEN) {
+  if (game === "santa-guess" && today > SANTA_GUESS_SUBMIT_UNTIL) {
     return {
       ok: false,
-      error: "Secret Santa guesses are not open yet — they start on 19 December.",
+      error: "Secret Santa guesses are closed — submissions ended on 19 December.",
       status: 403,
     };
   }
@@ -361,11 +361,12 @@ export async function saveFunLabVote(
         return { ok: false, error: "Today’s quote vote is locked.", status: 409 };
       }
     }
-    if (game === "santa-guess" && existing.length > 0) {
-      const prior = asSantaGuessBallot(existing[0].value);
-      if (prior?.finished) {
-        return { ok: false, error: "Your Secret Santa guesses are locked.", status: 409 };
-      }
+    if (game === "santa-guess" && today > SANTA_GUESS_SUBMIT_UNTIL) {
+      return {
+        ok: false,
+        error: "Secret Santa guesses are closed — submissions ended on 19 December.",
+        status: 409,
+      };
     }
 
     // Scores: keep personal best only (memory = fewer moves; others = higher score).
@@ -574,12 +575,6 @@ function normalizeValue(
 
   if (game === "santa-guess") {
     const ballot = asSantaGuessBallot(value);
-    if (ballot.finished) {
-      if (ballot.guesses.length === 0) {
-        return { ok: false, error: "Add at least one pairing before finishing.", status: 400 };
-      }
-      return { ok: true, value: { guesses: ballot.guesses, finished: true as const } };
-    }
     return { ok: true, value: { guesses: ballot.guesses, finished: false as const } };
   }
 
@@ -625,7 +620,7 @@ export async function loadSantaGuessPublicResults(): Promise<SantaGuessPublicRes
   }
   const state = await loadFunLabState(null);
   const guessers = Object.entries(state.santaGuess)
-    .filter(([, ballot]) => ballot.finished && ballot.guesses.length > 0)
+    .filter(([, ballot]) => ballot.guesses.length > 0)
     .map(([name, ballot]) => ({
       name,
       photo: rosterPhoto(name),

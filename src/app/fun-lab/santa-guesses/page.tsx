@@ -47,7 +47,7 @@ export default function SantaGuessesPage() {
           </h1>
           <p className="mt-4 max-w-[640px] text-[0.95rem] leading-relaxed text-ivory/75">
             {t(
-              "Each colleague adds pairings in Fun Lab (with PIN), then taps Finish. This page lists everyone’s published guesses — who thinks X is Santa for Y.",
+              "Each colleague builds a list in Fun Lab (PIN) and can change it until 19 December. From 21 December, everyone’s last saved list appears here.",
             )}
           </p>
           <p className="mt-5">
@@ -69,7 +69,7 @@ export default function SantaGuessesPage() {
             >
               <p className="label text-gold">{t("Not open yet")}</p>
               <p className="mt-3 max-w-[560px] text-[0.95rem] leading-relaxed">
-                {t("The public wall opens on {date}. You can still add your guesses in Fun Lab from 19 December.", {
+                {t("The public wall opens on {date}. Add your guesses in Fun Lab before 19 December.", {
                   date: formatDateLong(results.opensOn, lang),
                 })}
               </p>

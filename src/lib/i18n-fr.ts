@@ -643,17 +643,27 @@ export const FR: Record<string, string> = {
   "Your Secret Santa guesses are locked.": "Vos devinettes Secret Santa sont verrouillées.",
   "Guess the Secret Santas": "Devinez les Secret Santa",
   "Daily · Guess the Secret Santas": "Quotidien · Devinez les Secret Santa",
-  "Same guesses for the whole season — not a daily game. Add up to eight pairings, then Finish. The public wall opens on 21 December.":
-    "Les mêmes devinettes toute la saison — pas un jeu du jour. Jusqu’à huit paires, puis Terminer. Le mur public ouvre le 21 décembre.",
-  "This section opens on {date}.": "Cette section ouvre le {date}.",
+  "Not a daily game — edit your list until 19 December. Others only see the wall from 21 December.":
+    "Pas un jeu du jour — modifiez votre liste jusqu’au 19 décembre. Les autres ne voient le mur qu’à partir du 21 décembre.",
+  "Same guesses for the whole season — not a daily game. Add up to eight pairings by 19 December, then Finish. The public wall opens on 21 December.":
+    "Les mêmes devinettes toute la saison — pas un jeu du jour. Jusqu’à huit paires avant le 19 décembre, puis Terminer. Le mur public ouvre le 21 décembre.",
+  "Submissions closed on {date}. Published guesses appear on the wall from 21 December.":
+    "Les envois sont clos depuis le {date}. Les devinettes publiées apparaissent sur le mur à partir du 21 décembre.",
   "Not open yet": "Pas encore ouvert",
-  "The public wall opens on {date}. You can still add your guesses in Fun Lab from 19 December.":
-    "Le mur public ouvre le {date}. Vous pouvez déjà ajouter vos devinettes dans le Fun Lab à partir du 19 décembre.",
+  "The public wall opens on {date}. Add your guesses in Fun Lab before 19 December.":
+    "Le mur public ouvre le {date}. Ajoutez vos devinettes dans le Fun Lab avant le 19 décembre.",
   "The public wall opens on {date}.": "Le mur public ouvre le {date}.",
-  "Secret Santa guesses are not open yet — they start on 19 December.":
-    "Les devinettes Secret Santa ne sont pas encore ouvertes — elles commencent le 19 décembre.",
+  "Secret Santa guesses are closed — submissions ended on 19 December.":
+    "Les devinettes Secret Santa sont closes — les envois se sont terminés le 19 décembre.",
   "Who do you think secretly gifts whom? Add up to eight pairings, then Finish — your ballot appears on the public guesses page.":
     "Qui offre secrètement à qui ? Ajoutez jusqu’à huit paires, puis Terminer — votre bulletin apparaît sur la page publique des devinettes.",
+  "Add pairings like “X is Secret Santa for Y” (up to {max}). You can change your list until {submitDate}. Nobody else sees it before {wallDate}.":
+    "Ajoutez des paires « X est Secret Santa de Y » (max. {max}). Vous pouvez modifier votre liste jusqu’au {submitDate}. Personne d’autre ne la voit avant le {wallDate}.",
+  "Saved automatically — you can still edit until {date}.":
+    "Enregistré automatiquement — vous pouvez encore modifier jusqu’au {date}.",
+  "Submissions closed on {date}.": "Les envois sont clos depuis le {date}.",
+  "Each colleague builds a list in Fun Lab (PIN) and can change it until 19 December. From 21 December, everyone’s last saved list appears here.":
+    "Chaque collègue compose sa liste dans le Fun Lab (PIN) et peut la modifier jusqu’au 19 décembre. À partir du 21, la dernière liste enregistrée de chacun apparaît ici.",
   "Add pairings like “X is Secret Santa for Y”. Up to {max} pairs. Tap Finish to lock — then everyone can see your guesses on the results page.":
     "Ajoutez des paires du type « X est Secret Santa de Y ». Jusqu’à {max} paires. Terminez pour verrouiller — tout le monde verra vos choix sur la page résultats.",
   "View everyone’s guesses": "Voir les devinettes de tout le monde",

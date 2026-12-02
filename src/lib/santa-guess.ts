@@ -2,15 +2,16 @@
 
 import type { FunLabName } from "@/lib/fun-lab-roster";
 
-/** Fun Lab: add guesses from this campaign date (fixed content, no daily rotation). */
-export const SANTA_GUESS_FUN_LAB_OPEN = "2026-12-19";
+/** Last campaign day to add or edit guesses in Fun Lab (inclusive). */
+export const SANTA_GUESS_SUBMIT_UNTIL = "2026-12-19";
 /** Public wall + menu link from this date. */
 export const SANTA_GUESS_PUBLIC_PAGE_OPEN = "2026-12-21";
 
 export const MAX_SANTA_GUESSES = 8;
 
 export function isSantaGuessFunLabOpen(today: string): boolean {
-  return Boolean(today) && today >= SANTA_GUESS_FUN_LAB_OPEN;
+  if (!today) return true;
+  return today <= SANTA_GUESS_SUBMIT_UNTIL;
 }
 
 export function isSantaGuessPageOpen(today: string): boolean {

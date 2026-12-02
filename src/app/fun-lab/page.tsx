@@ -15,7 +15,7 @@ import MostLikelyDemo from "@/components/fun-lab/MostLikelyDemo";
 import PollDemo from "@/components/fun-lab/PollDemo";
 import { useScrollToHashWhen } from "@/hooks/useScrollToHashWhen";
 import { formatDateLong } from "@/lib/dates";
-import { isSantaGuessFunLabOpen, SANTA_GUESS_FUN_LAB_OPEN } from "@/lib/santa-guess";
+import { isSantaGuessFunLabOpen, SANTA_GUESS_SUBMIT_UNTIL } from "@/lib/santa-guess";
 import { useT, useLang } from "@/lib/language";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
@@ -149,7 +149,7 @@ function FunLabBody() {
             <LabSection
               title={t("Guess the Secret Santas")}
               how={t(
-                "Same guesses for the whole season — not a daily game. Add up to eight pairings, then Finish. The public wall opens on 21 December.",
+                "Not a daily game — edit your list until 19 December. Others only see the wall from 21 December.",
               )}
             >
               <SantaGuessDemo />
@@ -158,10 +158,13 @@ function FunLabBody() {
             <section>
               <Overline>{t("Guess the Secret Santas")}</Overline>
               <p className="mt-3 max-w-[720px] text-[0.95rem] leading-relaxed text-ivory/70">
-                {t("This section opens on {date}.", {
-                  date: formatDateLong(SANTA_GUESS_FUN_LAB_OPEN, lang),
+                {t("Submissions closed on {date}. Published guesses appear on the wall from 21 December.", {
+                  date: formatDateLong(SANTA_GUESS_SUBMIT_UNTIL, lang),
                 })}
               </p>
+              <Link href="/fun-lab/santa-guesses" className="btn btn-ghost mt-4 inline-flex">
+                {t("Santa guesses")}
+              </Link>
             </section>
           )}
         </div>
