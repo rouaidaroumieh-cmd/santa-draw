@@ -47,21 +47,46 @@ export default function ParticipantsPage() {
           }}
         />
         <div className="relative mx-auto max-w-[1240px] px-5 py-16 sm:py-20">
-          <p className="label label-gold">{t("Twenty colleagues · three chances each")}</p>
-          <h1
-            className="mt-5 text-ivory"
-            style={{ fontSize: "clamp(2.6rem, 7.6vw, 5.8rem)", lineHeight: 0.9, letterSpacing: "-0.035em", fontWeight: 300 }}
-          >
-            {t("Meet our Christmas")}
-            <span className="block text-gold" style={{ fontWeight: 500 }}>
-              {t("Participants")}
-            </span>
-          </h1>
-          <p className="mt-6 max-w-[560px] font-display text-[1.15rem] italic leading-relaxed text-ivory/80" style={{ fontWeight: 300 }}>
-            {t(
-              "Every person appears exactly three times, on three different working days. The three stars light up as each selection is revealed.",
-            )}
-          </p>
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(240px,38%)] lg:gap-12">
+            <div>
+              <p className="label label-gold">{t("Twenty colleagues · three chances each")}</p>
+              <h1
+                className="mt-5 text-ivory"
+                style={{ fontSize: "clamp(2.6rem, 7.6vw, 5.8rem)", lineHeight: 0.9, letterSpacing: "-0.035em", fontWeight: 300 }}
+              >
+                {t("Meet our Christmas")}
+                <span className="block text-gold" style={{ fontWeight: 500 }}>
+                  {t("Participants")}
+                </span>
+              </h1>
+              <p
+                className="mt-6 max-w-[560px] font-display text-[1.15rem] italic leading-relaxed text-ivory/80"
+                style={{ fontWeight: 300 }}
+              >
+                {t(
+                  "Every person appears exactly three times, on three different working days. The three stars light up as each selection is revealed.",
+                )}
+              </p>
+            </div>
+            <div
+              className="pointer-events-none relative mx-auto w-full max-w-[min(100%,420px)] select-none lg:mx-0 lg:max-w-none"
+              aria-hidden
+            >
+              <img
+                src="/bluedrop-christmas-tree.webp"
+                alt=""
+                width={640}
+                height={800}
+                className="h-auto w-full object-contain"
+                style={{
+                  filter: "drop-shadow(0 24px 48px rgba(0,0,0,0.35))",
+                  maxHeight: "min(52vh, 520px)",
+                }}
+                decoding="async"
+                fetchPriority="low"
+              />
+            </div>
+          </div>
         </div>
       </section>
 
