@@ -8,7 +8,8 @@
     "start": "next start",
     "db:push": "drizzle-kit push",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "schedule:upcoming": "node --import tsx scripts/print-upcoming-draws.mts"
   },
   "dependencies": {
     "dotenv": "17.3.1",

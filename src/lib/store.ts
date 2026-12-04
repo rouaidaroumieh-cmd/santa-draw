@@ -118,7 +118,22 @@ export async function refresh(): Promise<void> {
   setSyncError(null);
   setAdmin(res.isAdmin);
   setState(res.state);
-  setOrganiserSchedule(res.isAdmin ? (res.organiserSchedule ?? null) : null);
+  if (res.isAdmin) {
+    if (res.organiserSchedule) setOrganiserSchedule(res.organiserSchedule);
+    else void fetchOrganiserSchedule();
+  } else {
+    setOrganiserSchedule(null);
+  }
+}
+
+/** Loads the full draw plan with names (organiser session required). */
+export async function fetchOrganiserSchedule(): Promise<{ ok: boolean; error?: string }> {
+  const res = await api<{ schedule: DaySchedule[] }>("/api/admin/schedule");
+  if (res.ok && res.schedule) {
+    setOrganiserSchedule(res.schedule);
+    return { ok: true };
+  }
+  return { ok: false, error: res.ok ? undefined : res.error };
 }
 
 /** An organiser action. `apply` replaces the local state with the server's answer. */

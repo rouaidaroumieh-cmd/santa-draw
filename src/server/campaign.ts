@@ -265,6 +265,12 @@ export async function getPublicState(db: Executor = getDb()): Promise<CampaignSt
   return toPublicState(config, results, photoUrls);
 }
 
+/** Full draw plan (with names) for organiser tools — runs schedule repair first. */
+export async function getOrganiserSchedule(db: Executor = getDb()): Promise<CampaignConfig["schedule"]> {
+  const config = await loadConfig(db);
+  return config.schedule;
+}
+
 /** Public state plus the full draw plan for the organiser UI only. */
 export async function getClientCampaignPayload(
   includeOrganiserSchedule: boolean,

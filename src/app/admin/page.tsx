@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Avatar from "@/components/Avatar";
 import SantaGuessOfficialAdmin from "@/components/admin/SantaGuessOfficialAdmin";
 import DailyDraw from "@/components/DailyDraw";
@@ -16,6 +16,7 @@ import {
   getBackup,
   login,
   logout,
+  fetchOrganiserSchedule,
   regenerateSchedule,
   resetCampaign,
   resetFunLabAndGames,
@@ -54,6 +55,7 @@ export default function AdminPage() {
   const state = useCampaign();
   const isAdmin = useIsAdmin();
   const organiserSchedule = useOrganiserSchedule();
+  const [scheduleLoading, setScheduleLoading] = useState(false);
   const lang = useLang();
   const t = useT();
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
@@ -69,6 +71,12 @@ export default function AdminPage() {
     () => (state ? Object.fromEntries(state.participants.map((p) => [p.id, p.name])) : {}),
     [state],
   );
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    setScheduleLoading(true);
+    void fetchOrganiserSchedule().finally(() => setScheduleLoading(false));
+  }, [isAdmin]);
 
   if (!state) {
     return (
@@ -114,6 +122,7 @@ export default function AdminPage() {
       return { date: day.date, count: day.winnerCount, status };
     });
   const totalWinners = winnersPerDay.reduce((sum, row) => sum + row.count, 0);
+  const upcomingDrawDays = winnersPerDay.filter((row) => !state.results[row.date]);
 
   const doValidate = async () => {
     const res = await validateCurrentSchedule();
@@ -417,11 +426,61 @@ export default function AdminPage() {
             </div>
           </div>
 
+          {/* ---- Upcoming names (organiser only) ---------------------- */}
+          <div>
+            <Overline>{t("Upcoming draw names")}</Overline>
+            <p className="mt-3 max-w-[720px] text-[0.88rem] leading-relaxed text-ivory/65">
+              {t(
+                "Planned first and last names for every draw day still to come. Locked days stay as they were revealed; the list updates automatically from the server.",
+              )}
+            </p>
+            <div className="paper gold-frame mt-5 px-6 py-6 sm:px-8" style={{ borderRadius: 2 }}>
+              {scheduleLoading && !organiserSchedule ? (
+                <p className="text-[0.88rem] text-[#6E6A5E]">{t("Loading planned names…")}</p>
+              ) : null}
+              {!scheduleLoading && !organiserSchedule ? (
+                <p className="text-[0.88rem] text-[#7A1F2B]">{t("Could not load names — refresh the page.")}</p>
+              ) : null}
+              {organiserSchedule ? (
+                <ul className="flex flex-col gap-5">
+                  {upcomingDrawDays.map((row) => {
+                    const planned = organiserSchedule.find((d) => d.date === row.date);
+                    const ids = planned?.participantIds ?? [];
+                    return (
+                      <li
+                        key={row.date}
+                        className="border-b border-[rgba(23,61,50,0.12)] pb-5 last:border-0 last:pb-0"
+                      >
+                        <p className="label text-[#6E6A5E]">{formatDateLong(row.date, lang)}</p>
+                        <p className="mt-1 text-[0.8rem] text-[#6E6A5E]">
+                          {t("{count} planned picks", { count: row.count })}
+                        </p>
+                        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-3">
+                          {ids.map((id) => (
+                            <li key={`${row.date}-${id}`} className="flex items-center gap-2.5">
+                              <Avatar id={id} name={idToName[id] ?? id} photo={state.photos[id]} size={40} />
+                              <span className="capitalize text-[0.95rem] text-[#173D32]" style={{ fontWeight: 600 }}>
+                                {idToName[id] ?? id}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        {ids.length === 0 ? (
+                          <p className="mt-2 text-[0.85rem] text-[#7A1F2B]">{t("No names planned for this day.")}</p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          </div>
+
           {/* ---- Winners per day ------------------------------------- */}
           <div>
             <Overline>{t("Winners per day")}</Overline>
             <div className="paper gold-frame mt-6 overflow-x-auto px-6 py-7 sm:px-8" style={{ borderRadius: 2 }}>
-              <table className="w-full min-w-[520px] border-collapse text-left text-[#173D32]">
+              <table className="w-full min-w-[720px] border-collapse text-left text-[#173D32]">
                 <thead>
                   <tr className="border-b border-[rgba(23,61,50,0.25)]">
                     {[t("Date"), t("Winners"), t("Names"), t("Status")].map((h) => (
@@ -442,7 +501,7 @@ export default function AdminPage() {
                       >
                         {row.count} / {winnersOn(row.date)}
                       </td>
-                      <td className="max-w-[280px] py-3 pr-4 text-[0.82rem] leading-snug text-[#173D32] capitalize">
+                      <td className="min-w-[220px] py-3 pr-4 text-[0.85rem] leading-snug text-[#173D32] capitalize">
                         {namesForDrawDay(row.date)}
                       </td>
                       <td className="py-3 text-[0.82rem] text-[#4A463C]">{statusLabels[row.status]}</td>
