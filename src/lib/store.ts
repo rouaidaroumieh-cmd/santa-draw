@@ -238,6 +238,11 @@ export async function regenerateSchedule(): Promise<{ ok: boolean; error?: strin
   return res.ok ? { ok: true } : { ok: false, error: res.error };
 }
 
+export async function rebalanceScheduleTail(): Promise<{ ok: boolean; error?: string }> {
+  const res = await adminCall({ action: "rebalanceScheduleTail" });
+  return res.ok ? { ok: true } : { ok: false, error: res.error };
+}
+
 export async function validateCurrentSchedule(): Promise<{ ok: boolean; errors: string[] }> {
   const res = await adminCall<{ valid: boolean; errors: string[] }>({ action: "validateSchedule" });
   return res.ok ? { ok: res.valid, errors: res.errors } : { ok: false, errors: [res.error] };

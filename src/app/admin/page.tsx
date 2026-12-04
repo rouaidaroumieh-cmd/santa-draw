@@ -16,6 +16,7 @@ import {
   getBackup,
   login,
   logout,
+  rebalanceScheduleTail,
   regenerateSchedule,
   resetCampaign,
   resetFunLabAndGames,
@@ -119,6 +120,18 @@ export default function AdminPage() {
       text: res.ok
         ? t("A new randomised schedule has been generated and validated.")
         : t(res.error ?? "The schedule could not be regenerated."),
+    });
+  };
+
+  const doRebalanceTail = async () => {
+    const res = await rebalanceScheduleTail();
+    setNotice({
+      tone: res.ok ? "ok" : "error",
+      text: res.ok
+        ? t(
+            "Upcoming draws were rebalanced: locked days unchanged, future days favour people with fewer past appearances (Yann’s deadline still applies).",
+          )
+        : t(res.error ?? "Upcoming draws could not be rebalanced."),
     });
   };
 
@@ -367,6 +380,15 @@ export default function AdminPage() {
                   disabled={locked}
                 >
                   {t("Generate new schedule")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-dark"
+                  onClick={() => void doRebalanceTail()}
+                  disabled={!locked}
+                  title={t("Rebuild only days not yet revealed")}
+                >
+                  {t("Rebalance upcoming draws")}
                 </button>
                 <button
                   type="button"

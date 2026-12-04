@@ -4,6 +4,7 @@ import {
   devUndoDraw,
   exportBackup,
   importBackup,
+  rebalanceScheduleTail,
   regenerateSchedule,
   renameParticipant,
   resetCampaign,
@@ -58,6 +59,8 @@ function run(action: string, body: Record<string, unknown>): Promise<ActionResul
       return setParticipantPhoto(id, body.dataUrl);
     case "setSettings":
       return updateSettings({ dateMode: body.dateMode, manualDate: body.manualDate });
+    case "rebalanceScheduleTail":
+      return rebalanceScheduleTail();
     case "regenerateSchedule":
       return regenerateSchedule();
     case "validateSchedule":

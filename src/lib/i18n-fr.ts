@@ -1009,6 +1009,11 @@ export const FR: Record<string, string> = {
   // Admin
   "Opening the administration panel…": "Ouverture du panneau d'administration…",
   "A new randomised schedule has been generated and validated.": "Un nouveau planning aléatoire a été généré et validé.",
+  "Rebalance upcoming draws": "Rééquilibrer les tirages à venir",
+  "Rebuild only days not yet revealed": "Reconstruire uniquement les jours pas encore révélés",
+  "Upcoming draws were rebalanced: locked days unchanged, future days favour people with fewer past appearances (Yann’s deadline still applies).":
+    "Tirages à venir rééquilibrés : jours verrouillés inchangés, les suivants privilégient ceux qui sont passés le moins souvent (deadline de Yann inchangée).",
+  "Upcoming draws could not be rebalanced.": "Impossible de rééquilibrer les tirages à venir.",
   "The schedule could not be regenerated.": "Le planning n'a pas pu être régénéré.",
   "Backup restored. The campaign now matches the imported file.":
     "Sauvegarde restaurée. La campagne correspond maintenant au fichier importé.",

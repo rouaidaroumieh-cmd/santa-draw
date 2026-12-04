@@ -34,6 +34,11 @@ function appearancesUsed(remaining: ReadonlyMap<string, number>, id: string): nu
   return SELECTIONS_PER_PARTICIPANT - (remaining.get(id) ?? 0);
 }
 
+/** Working draw days from `fromDate` through `throughDate` (inclusive). */
+function eligibleDrawDaysThrough(fromDate: string, throughDate: string): number {
+  return getEligibleDates().filter((d) => d >= fromDate && d <= throughDate).length;
+}
+
 /** Lowest draw count among participants who still have selections left. */
 function fairnessMinUsed(remaining: ReadonlyMap<string, number>, participantIds: readonly string[]): number {
   let min = SELECTIONS_PER_PARTICIPANT;
@@ -142,6 +147,12 @@ function buildScheduleSegment(
         pool.push(id);
         let w = left * left;
         if (recent.has(id)) w *= 0.12;
+        if (deadline !== undefined) {
+          const daysLeft = eligibleDrawDaysThrough(date, deadline);
+          if (daysLeft < left) return null;
+          if (daysLeft <= left) w *= 8;
+          else if (daysLeft <= left + 1) w *= 3;
+        }
         weights.push(w);
       }
       if (pool.length === 0) return null;
@@ -220,10 +231,60 @@ export function repairScheduleTail(
 
   const combined = [...prefix, ...suffix];
   const check = validateSchedule(combined, participantIds);
-  if (!check.ok || !respectsDeadlines(combined)) return null;
-  const remainingAfterPrefix = new Map(state.remaining);
-  if (!replayAppearanceFairness(suffix, participantIds, remainingAfterPrefix)) return null;
+  if (!check.ok || !respectsDeadlines(combined) || !respectsAppearanceFairness(combined, participantIds)) {
+    return null;
+  }
   return combined;
+}
+
+/**
+ * Remaining selections per participant after replaying locked draws in calendar order.
+ * Returns null if results are incomplete or invalid for the revealed prefix.
+ */
+export function remainingAfterRevealedResults(
+  results: Record<string, { participantIds: string[] }>,
+  participantIds: readonly string[],
+): Map<string, number> | null {
+  const remaining = new Map(participantIds.map((id) => [id, SELECTIONS_PER_PARTICIPANT]));
+  for (const date of getEligibleDates()) {
+    const row = results[date];
+    if (!row) break;
+    const expected = winnersOn(date);
+    if (row.participantIds.length !== expected) return null;
+    for (const id of row.participantIds) {
+      if (!participantIds.includes(id)) return null;
+      const left = remaining.get(id) ?? 0;
+      if (left <= 0) return null;
+      remaining.set(id, left - 1);
+    }
+  }
+  return remaining;
+}
+
+/** Whether upcoming days honour min-appearance fairness given who has already been drawn. */
+export function scheduleSuffixFairFromRemaining(
+  suffix: readonly DaySchedule[],
+  participantIds: readonly string[],
+  remainingAfterPrefix: ReadonlyMap<string, number>,
+): boolean {
+  const remaining = new Map(remainingAfterPrefix);
+  return replayAppearanceFairness([...suffix], participantIds, remaining);
+}
+
+/** True when locked results imply the stored upcoming days should be rebuilt. */
+export function lockedScheduleTailNeedsRepair(
+  schedule: DaySchedule[],
+  results: Record<string, { participantIds: string[] }>,
+  participantIds: readonly string[],
+): boolean {
+  const structural = validateSchedule(schedule, participantIds);
+  if (!structural.ok || !respectsDeadlines(schedule) || !respectsAppearanceFairness(schedule, participantIds)) {
+    return true;
+  }
+  const remaining = remainingAfterRevealedResults(results, participantIds);
+  if (!remaining) return true;
+  const suffix = schedule.filter((d) => !results[d.date]);
+  return !scheduleSuffixFairFromRemaining(suffix, participantIds, remaining);
 }
 
 /* ------------------------------------------------------------------ */

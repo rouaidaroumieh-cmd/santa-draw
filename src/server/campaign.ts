@@ -14,6 +14,7 @@ import { isEligibleDate } from "@/lib/dates";
 import { DEV_MODE } from "@/lib/dev-mode";
 import {
   generateSchedule,
+  lockedScheduleTailNeedsRepair,
   repairScheduleTail,
   respectsAppearanceFairness,
   respectsDeadlines,
@@ -138,19 +139,20 @@ async function repairDraft(db: Executor, config: CampaignConfig): Promise<Campai
   const namesOutdated =
     config.participants.length === PARTICIPANT_NAMES.length &&
     config.participants.every((p) => /^Participant \d{2}$/.test(p.name));
+  const locked = await isLocked(db);
+  const results = locked ? await loadResults(db) : {};
   const structural = validateSchedule(config.schedule, ids);
-  const scheduleOutdated =
-    !structural.ok ||
-    !respectsDeadlines(config.schedule) ||
-    !respectsAppearanceFairness(config.schedule, ids);
+  const scheduleOutdated = locked
+    ? lockedScheduleTailNeedsRepair(config.schedule, results, ids)
+    : !structural.ok ||
+      !respectsDeadlines(config.schedule) ||
+      !respectsAppearanceFairness(config.schedule, ids);
   if (!namesOutdated && !scheduleOutdated) return config;
 
-  const locked = await isLocked(db);
   let schedule = config.schedule;
   if (scheduleOutdated) {
     if (locked) {
       // Revealed days: only what is already in draw_results — never redrawn.
-      const results = await loadResults(db);
       const repaired = repairScheduleTail(ids, config.schedule, results);
       if (!repaired) return config;
       schedule = repaired;
@@ -371,6 +373,32 @@ export async function updateSettings(patch: {
   }
 
   await saveConfig(db, { ...config, settings });
+  return stateOutcome(db);
+}
+
+/**
+ * After at least one draw: rebuild only unrevealed days from locked results.
+ * Priority goes to people with fewer past appearances (fairness tiers), with
+ * Yann’s 16 December deadline enforced.
+ */
+export async function rebalanceScheduleTail(): Promise<Outcome<{ state: CampaignState }>> {
+  const db = getDb();
+  if (!(await isLocked(db))) {
+    return fail("Rebalance applies only after the first draw is locked.", 400);
+  }
+  const [row] = await db.select().from(campaigns).where(eq(campaigns.id, ROW_ID));
+  if (!row) return fail("Campaign not found.", 404);
+  const config = row.config;
+  const results = await loadResults(db);
+  const ids = config.participants.map((p) => p.id);
+  const repaired = repairScheduleTail(ids, config.schedule, results);
+  if (!repaired) {
+    return fail("Could not rebalance upcoming draws with the current locked results.", 500);
+  }
+  if (JSON.stringify(repaired) === JSON.stringify(config.schedule)) {
+    return stateOutcome(db);
+  }
+  await saveConfig(db, { ...config, schedule: repaired });
   return stateOutcome(db);
 }
 
