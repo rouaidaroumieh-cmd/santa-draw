@@ -420,9 +420,15 @@ export async function rebalanceScheduleTail(): Promise<Outcome<{ state: Campaign
   const config = row.config;
   const results = await loadResults(db);
   const ids = config.participants.map((p) => p.id);
-  const repaired = repairScheduleTail(ids, config.schedule, results);
+  let repaired = repairScheduleTail(ids, config.schedule, results);
   if (!repaired) {
-    return fail("Could not rebalance upcoming draws with the current locked results.", 500);
+    if (!lockedScheduleTailNeedsRepair(config.schedule, results, ids)) {
+      return stateOutcomeWithSchedule(db, { scheduleChanged: false });
+    }
+    return fail(
+      "Could not rebuild upcoming draws from the locked results. Export a backup and contact support, or keep revealing with the current plan in the table below.",
+      500,
+    );
   }
   const scheduleChanged = JSON.stringify(repaired) !== JSON.stringify(config.schedule);
   if (scheduleChanged) {

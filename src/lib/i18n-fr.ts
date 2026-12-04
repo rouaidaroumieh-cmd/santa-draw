@@ -1015,6 +1015,8 @@ export const FR: Record<string, string> = {
   "Upcoming draws were rebalanced: locked days unchanged, future days favour people with fewer past appearances (Yann’s deadline still applies).":
     "Tirages à venir rééquilibrés : jours verrouillés inchangés, les suivants privilégient ceux qui sont passés le moins souvent (deadline de Yann inchangée).",
   "Upcoming draws could not be rebalanced.": "Impossible de rééquilibrer les tirages à venir.",
+  "Could not rebuild upcoming draws from the locked results. Export a backup and contact support, or keep revealing with the current plan in the table below.":
+    "Impossible de recalculer les tirages à venir à partir des résultats verrouillés. Exportez une sauvegarde ou continuez les reveals avec le planning actuel (tableau ci-dessous).",
   "Rebalancing…": "Rééquilibrage…",
   "Upcoming draws were rebalanced. Locked days are unchanged; see the names for future days in the table below.":
     "Tirages à venir rééquilibrés. Les jours verrouillés sont inchangés — voyez les prénoms des jours futurs dans le tableau ci-dessous.",

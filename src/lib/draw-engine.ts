@@ -122,6 +122,10 @@ type BuildState = {
   recent: Set<string>;
 };
 
+function cloneBuildState(state: BuildState): BuildState {
+  return { remaining: new Map(state.remaining), recent: new Set(state.recent) };
+}
+
 function buildScheduleSegment(
   participantIds: readonly string[],
   dates: readonly string[],
@@ -149,7 +153,7 @@ function buildScheduleSegment(
         if (recent.has(id)) w *= 0.12;
         if (deadline !== undefined) {
           const daysLeft = eligibleDrawDaysThrough(date, deadline);
-          if (daysLeft < left) return null;
+          if (daysLeft < left) continue;
           if (daysLeft <= left) w *= 8;
           else if (daysLeft <= left + 1) w *= 3;
         }
@@ -192,11 +196,10 @@ function tryBuildSchedule(
  * Locked draws are sacred: revealed days come only from `results` in the database
  * (never from a new random roll). Only unrevealed days are rebuilt.
  */
-export function repairScheduleTail(
+function buildPrefixFromResults(
   participantIds: readonly string[],
-  schedule: DaySchedule[],
   results: Record<string, { participantIds: string[] }>,
-): DaySchedule[] | null {
+): { prefix: DaySchedule[]; stateAfterPrefix: BuildState } | null {
   const dates = getEligibleDates();
   const revealed = new Set(Object.keys(results));
   const prefix: DaySchedule[] = [];
@@ -222,19 +225,45 @@ export function repairScheduleTail(
     prefix.push({ date, participantIds: [...ids] });
   }
 
-  const suffixDates = dates.filter((d) => !revealed.has(d));
-  const suffix = buildScheduleSegment(participantIds, suffixDates, state);
-  if (!suffix) return null;
-  for (const id of participantIds) {
-    if ((state.remaining.get(id) ?? 0) !== 0) return null;
-  }
+  return { prefix, stateAfterPrefix: state };
+}
 
+function acceptRepairedSchedule(
+  prefix: DaySchedule[],
+  suffix: DaySchedule[],
+  trial: BuildState,
+  participantIds: readonly string[],
+): DaySchedule[] | null {
+  for (const id of participantIds) {
+    if ((trial.remaining.get(id) ?? 0) !== 0) return null;
+  }
   const combined = [...prefix, ...suffix];
   const check = validateSchedule(combined, participantIds);
   if (!check.ok || !respectsDeadlines(combined) || !respectsAppearanceFairness(combined, participantIds)) {
     return null;
   }
   return combined;
+}
+
+export function repairScheduleTail(
+  participantIds: readonly string[],
+  _schedule: DaySchedule[],
+  results: Record<string, { participantIds: string[] }>,
+): DaySchedule[] | null {
+  const prefixResult = buildPrefixFromResults(participantIds, results);
+  if (!prefixResult) return null;
+
+  const { prefix, stateAfterPrefix } = prefixResult;
+  const suffixDates = getEligibleDates().filter((d) => !results[d]);
+
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const trial = cloneBuildState(stateAfterPrefix);
+    const suffix = buildScheduleSegment(participantIds, suffixDates, trial);
+    if (!suffix) continue;
+    const combined = acceptRepairedSchedule(prefix, suffix, trial, participantIds);
+    if (combined) return combined;
+  }
+  return null;
 }
 
 /**
