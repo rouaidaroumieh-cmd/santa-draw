@@ -64,6 +64,7 @@ export const FR: Record<string, string> = {
     "{days} jours ouverts restants · {people} participants au complet",
   "Today's Christmas picks": "Les gagnants de Noël du jour",
   "Last 3 draw days": "Les 3 derniers jours de tirage",
+  "All draw days": "Tous les jours de tirage",
   "Awaiting today's picks": "En attente des gagnants du jour",
   "Locked {date}": "Verrouillé le {date}",
   "Congratulations to today's Christmas picks!": "Félicitations aux gagnants de Noël du jour !",

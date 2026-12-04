@@ -13,7 +13,7 @@ import {
   todayStatus,
   useCampaign,
 } from "@/lib/store";
-import { buildReelWinners, previousRevealedDays } from "@/lib/winners";
+import { allRevealedDrawDays, buildReelWinners } from "@/lib/winners";
 import Avatar from "./Avatar";
 import Dialog from "./Dialog";
 import ReelMachine, { type ReelWinner } from "./ReelMachine";
@@ -49,10 +49,10 @@ export default function DailyDraw() {
     return liveWinners;
   }, [state, todayResult, liveWinners, today, lang]);
 
-  const recentDays = useMemo(
-    () => (state ? previousRevealedDays(state, today, 3) : []),
-    [state, today],
-  );
+  const historyDays = useMemo(() => {
+    if (!state) return [];
+    return allRevealedDrawDays(state).filter((d) => d.date !== today);
+  }, [state, today]);
 
   if (!state || !status) {
     return <p className="label label-gold animate-pulse">{t("Preparing the Christmas machine…")}</p>;
@@ -197,11 +197,11 @@ export default function DailyDraw() {
         </div>
       ) : null}
 
-      {recentDays.length > 0 ? (
+      {historyDays.length > 0 ? (
         <div className="mt-5 border border-[rgba(214,181,109,0.28)] bg-[rgba(9,30,24,0.35)] px-5 py-5">
-          <p className="label text-gold">{t("Last 3 draw days")}</p>
+          <p className="label text-gold">{t("All draw days")}</p>
           <div className="mt-4 flex flex-col gap-5">
-            {recentDays.map((day) => {
+            {historyDays.map((day) => {
               const dayWinners = buildReelWinners(state, day.participantIds, day.date, false, lang);
               return (
                 <div key={day.date}>
