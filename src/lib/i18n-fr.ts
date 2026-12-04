@@ -765,6 +765,14 @@ export const FR: Record<string, string> = {
   "Secret Santa (giver)": "Secret Santa (donneur)",
   "Gifts (receiver)": "Offre à (receveur)",
   "Add pairing": "Ajouter une paire",
+  "{count} of {max} pairings": "{count} paires sur {max}",
+  "You already have {max} pairings — remove one to add another.":
+    "Tu as déjà {max} paires — retire-en une pour en ajouter une autre.",
+  "Choose a giver and a receiver first.": "Choisis d’abord un donneur et un receveur.",
+  "Giver and receiver must be different people.": "Le donneur et le receveur doivent être deux personnes différentes.",
+  "{name} is already used as a giver in your list.": "{name} est déjà utiliséé·e comme donneur dans ta liste.",
+  "{name} is already used as a receiver in your list.": "{name} est déjà utiliséé·e comme receveur dans ta liste.",
+  "That pairing is already in your list.": "Cette paire est déjà dans ta liste.",
   "No pairings yet.": "Aucune paire pour l’instant.",
   "Your guesses are locked. See the full wall on the results page.":
     "Vos devinettes sont verrouillées. Voir le mur complet sur la page résultats.",

@@ -28,6 +28,8 @@ export default function SantaGuessDemo() {
   const [santa, setSanta] = useState<FunLabName | "">("");
   const [recipient, setRecipient] = useState<FunLabName | "">("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const atMax = ballot.guesses.length >= MAX_SANTA_GUESSES;
 
   const takenSanta = useMemo(() => usedSantaNames(ballot.guesses), [ballot.guesses]);
   const takenRecipient = useMemo(() => usedRecipientNames(ballot.guesses), [ballot.guesses]);
@@ -54,13 +56,33 @@ export default function SantaGuessDemo() {
 
   const addPair = async () => {
     if (!canEdit || busy) return;
-    if (!isFunLabName(santa) || !isFunLabName(recipient)) return;
-    if (santa === recipient) return;
+    if (!isFunLabName(santa) || !isFunLabName(recipient)) {
+      setNotice(t("Choose a giver and a receiver first."));
+      return;
+    }
+    if (santa === recipient) {
+      setNotice(t("Giver and receiver must be different people."));
+      return;
+    }
     if (!isSantaGuessParticipant(santa) || !isSantaGuessParticipant(recipient)) return;
-    if (takenSanta.has(santa) || takenRecipient.has(recipient)) return;
-    if (ballot.guesses.length >= MAX_SANTA_GUESSES) return;
+    if (takenSanta.has(santa)) {
+      setNotice(t("{name} is already used as a giver in your list.", { name: santa }));
+      return;
+    }
+    if (takenRecipient.has(recipient)) {
+      setNotice(t("{name} is already used as a receiver in your list.", { name: recipient }));
+      return;
+    }
+    if (atMax) {
+      setNotice(t("You already have {max} pairings — remove one to add another.", { max: MAX_SANTA_GUESSES }));
+      return;
+    }
     const key = `${santa}\0${recipient}`;
-    if (ballot.guesses.some((g) => `${g.santa}\0${g.recipient}` === key)) return;
+    if (ballot.guesses.some((g) => `${g.santa}\0${g.recipient}` === key)) {
+      setNotice(t("That pairing is already in your list."));
+      return;
+    }
+    setNotice(null);
     setBusy(true);
     await vote("santa-guess", {
       guesses: [...ballot.guesses, { santa, recipient }],
@@ -112,42 +134,70 @@ export default function SantaGuessDemo() {
       </div>
 
       {canEdit ? (
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-          <label className="flex min-w-[140px] flex-1 flex-col gap-1">
-            <span className="label text-[#6E6A5E]">{t("Secret Santa (giver)")}</span>
-            <select
-              value={santa}
-              onChange={(e) => setSanta(e.target.value as FunLabName | "")}
-              className="border border-[rgba(23,61,50,0.25)] bg-white px-3 py-2 text-[#173D32]"
-              style={{ borderRadius: 2 }}
+        <div className="flex flex-col gap-3">
+          <p className="text-[0.85rem] text-[#4A463C]">
+            {t("{count} of {max} pairings", { count: ballot.guesses.length, max: MAX_SANTA_GUESSES })}
+          </p>
+          {atMax ? (
+            <p role="status" className="border-l-2 border-[#A33444] bg-[rgba(163,52,68,0.08)] px-4 py-3 text-[0.88rem] text-[#7A1F2B]">
+              {t("You already have {max} pairings — remove one to add another.", { max: MAX_SANTA_GUESSES })}
+            </p>
+          ) : null}
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+            <label className="flex min-w-[140px] flex-1 flex-col gap-1">
+              <span className="label text-[#6E6A5E]">{t("Secret Santa (giver)")}</span>
+              <select
+                value={santa}
+                onChange={(e) => {
+                  setNotice(null);
+                  setSanta(e.target.value as FunLabName | "");
+                }}
+                disabled={atMax}
+                className="border border-[rgba(23,61,50,0.25)] bg-white px-3 py-2 text-[#173D32] disabled:opacity-55"
+                style={{ borderRadius: 2 }}
+              >
+                <option value="">—</option>
+                {santaChoices.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex min-w-[140px] flex-1 flex-col gap-1">
+              <span className="label text-[#6E6A5E]">{t("Gifts (receiver)")}</span>
+              <select
+                value={recipient}
+                onChange={(e) => {
+                  setNotice(null);
+                  setRecipient(e.target.value as FunLabName | "");
+                }}
+                disabled={atMax}
+                className="border border-[rgba(23,61,50,0.25)] bg-white px-3 py-2 text-[#173D32] disabled:opacity-55"
+                style={{ borderRadius: 2 }}
+              >
+                <option value="">—</option>
+                {recipientChoices.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="btn btn-dark"
+              disabled={busy || atMax || !santa || !recipient}
+              onClick={() => void addPair()}
             >
-              <option value="">—</option>
-              {santaChoices.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex min-w-[140px] flex-1 flex-col gap-1">
-            <span className="label text-[#6E6A5E]">{t("Gifts (receiver)")}</span>
-            <select
-              value={recipient}
-              onChange={(e) => setRecipient(e.target.value as FunLabName | "")}
-              className="border border-[rgba(23,61,50,0.25)] bg-white px-3 py-2 text-[#173D32]"
-              style={{ borderRadius: 2 }}
-            >
-              <option value="">—</option>
-              {recipientChoices.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="btn btn-dark" disabled={busy} onClick={() => void addPair()}>
-            {t("Add pairing")}
-          </button>
+              {t("Add pairing")}
+            </button>
+          </div>
+          {notice ? (
+            <p role="status" className="text-[0.88rem] text-[#7A1F2B]">
+              {notice}
+            </p>
+          ) : null}
         </div>
       ) : (
         <p className="text-[0.88rem] text-[#6E6A5E]">

@@ -1,6 +1,6 @@
 /** “Who is Secret Santa for whom?” — one locked ballot each (not a daily game). */
 
-import type { FunLabName } from "@/lib/fun-lab-roster";
+import { FUN_LAB_NAMES, type FunLabName } from "@/lib/fun-lab-roster";
 
 /**
  * Not in the Secret Santa guess game (giver or receiver).
@@ -22,7 +22,8 @@ export const SANTA_GUESS_SUBMIT_UNTIL = "2026-12-19";
 /** Public wall + menu link from this date. */
 export const SANTA_GUESS_PUBLIC_PAGE_OPEN = "2026-12-21";
 
-export const MAX_SANTA_GUESSES = 8;
+/** One pairing per eligible person (giver uniqueness) — not a hard 8. */
+export const MAX_SANTA_GUESSES = FUN_LAB_NAMES.filter(isSantaGuessParticipant).length;
 
 type GuessLike = { santa: string; recipient: string };
 
