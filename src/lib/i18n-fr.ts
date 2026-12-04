@@ -800,6 +800,7 @@ export const FR: Record<string, string> = {
   "Wish likes": "Likes sur les vœux",
   "Heart the wishes that warm the office.": "Cœur-likez les vœux qui réchauffent le bureau.",
 
+  "Has hints": "A des hints",
   "Tap a card to see hints colleagues left to help their Secret Santa.":
     "Touchez une carte pour voir les indices laissés par les collègues pour aider le Secret Santa.",
   "Tap a card to read what others wrote about them.":

@@ -201,14 +201,19 @@ function ParticipantCard({
     <button
       type="button"
       onClick={onSelect}
-      className={`paper lift flex w-full flex-col px-5 py-6 text-left transition-[border-color,box-shadow] ${
+      className={`paper lift relative flex w-full flex-col px-5 py-6 text-left transition-[border-color,box-shadow,background-color] ${
         hasNotes
-          ? "border-2 border-[#C9A24A] shadow-[0_0_0_1px_rgba(201,162,74,0.35),0_18px_40px_-22px_rgba(0,0,0,0.55)]"
-          : "border-2 border-[rgba(74,70,60,0.28)]"
+          ? "border-[3px] border-[#1F7A4D] bg-[linear-gradient(180deg,rgba(36,122,80,0.16),rgba(255,252,245,0.92)_42%)] shadow-[0_0_0_3px_rgba(31,122,77,0.22),0_18px_40px_-22px_rgba(0,0,0,0.55)]"
+          : "border border-[rgba(74,70,60,0.22)]"
       } ${selected ? "ring-2 ring-[#D6B56D] ring-offset-2 ring-offset-transparent" : ""}`}
       style={{ borderRadius: 2 }}
       aria-pressed={selected}
     >
+      {hasNotes ? (
+        <span className="label absolute top-3 right-3 bg-[#1F7A4D] px-2.5 py-1 text-[0.62rem] tracking-[0.08em] text-[#F7F3E8]">
+          {t("Has hints")}
+        </span>
+      ) : null}
       <div className="flex items-start gap-4">
         <Avatar id={p.id} name={p.name} photo={state.photos[p.id]} size={72} />
         <div className="min-w-0 flex-1">
