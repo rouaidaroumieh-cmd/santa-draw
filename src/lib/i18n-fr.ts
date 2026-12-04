@@ -1094,13 +1094,6 @@ export const FR: Record<string, string> = {
   "Validation passed": "Validation réussie",
   "Validation failed": "Validation échouée",
   "Winners per day": "Gagnants par jour",
-  "Upcoming draw names": "Prénoms des prochains tirages",
-  "Planned first and last names for every draw day still to come. Locked days stay as they were revealed; the list updates automatically from the server.":
-    "Prénoms prévus pour chaque jour de tirage encore à venir. Les jours verrouillés restent tels qu’affichés au reveal ; la liste est mise à jour automatiquement par le serveur.",
-  "Loading planned names…": "Chargement des prénoms prévus…",
-  "Could not load names — refresh the page.": "Impossible de charger les prénoms — actualisez la page.",
-  "{count} planned picks": "{count} tirages prévus",
-  "No names planned for this day.": "Aucun prénom prévu pour ce jour.",
   "Date": "Date",
   "Winners": "Gagnants",
   "Total": "Total",
