@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import { Overline, PageShell } from "@/components/Chrome";
 import ParticipantAddNoteSection from "@/components/participants/ParticipantAddNoteSection";
@@ -16,6 +16,32 @@ export default function ParticipantsPage() {
   const state = useCampaign();
   const lang = useLang();
   const t = useT();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [notesRefreshKey, setNotesRefreshKey] = useState(0);
+  const [subjectsWithNotes, setSubjectsWithNotes] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/participants/notes", { cache: "no-store" });
+        const data = (await res.json().catch(() => null)) as { ok?: boolean; subjectIds?: string[] } | null;
+        if (cancelled || !res.ok || !data?.ok || !Array.isArray(data.subjectIds)) return;
+        setSubjectsWithNotes(new Set(data.subjectIds));
+      } catch {
+        /* keep previous highlight set */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [notesRefreshKey]);
+
+  const stats = useMemo(() => (state ? participantStats(state) : []), [state]);
+  const selected = useMemo(
+    () => (selectedId ? (stats.find((p) => p.id === selectedId) ?? null) : null),
+    [selectedId, stats],
+  );
 
   if (!state) {
     return (
@@ -27,14 +53,7 @@ export default function ParticipantsPage() {
     );
   }
 
-  const stats = participantStats(state);
   const editable = Object.keys(state.results).length === 0;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [notesRefreshKey, setNotesRefreshKey] = useState(0);
-  const selected = useMemo(
-    () => (selectedId ? (stats.find((p) => p.id === selectedId) ?? null) : null),
-    [selectedId, stats],
-  );
 
   return (
     <PageShell current="participants">
@@ -118,6 +137,7 @@ export default function ParticipantsPage() {
                     lang={lang}
                     t={t}
                     selected={selectedId === p.id}
+                    hasNotes={subjectsWithNotes.has(p.id)}
                     onSelect={() => setSelectedId(p.id)}
                   />
                 ))}
@@ -152,6 +172,7 @@ export default function ParticipantsPage() {
         open={selectedId !== null}
         refreshKey={notesRefreshKey}
         onClose={() => setSelectedId(null)}
+        onNotesChanged={() => setNotesRefreshKey((k) => k + 1)}
       />
     </PageShell>
   );
@@ -164,6 +185,7 @@ function ParticipantCard({
   lang,
   t,
   selected,
+  hasNotes,
   onSelect,
 }: {
   p: ParticipantStat;
@@ -172,15 +194,18 @@ function ParticipantCard({
   lang: ReturnType<typeof useLang>;
   t: ReturnType<typeof useT>;
   selected: boolean;
+  hasNotes: boolean;
   onSelect: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`paper gold-frame lift flex w-full flex-col px-5 py-6 text-left ${
-        selected ? "ring-2 ring-[#D6B56D]" : ""
-      }`}
+      className={`paper lift flex w-full flex-col px-5 py-6 text-left transition-[border-color,box-shadow] ${
+        hasNotes
+          ? "border-2 border-[#C9A24A] shadow-[0_0_0_1px_rgba(201,162,74,0.35),0_18px_40px_-22px_rgba(0,0,0,0.55)]"
+          : "border-2 border-[rgba(74,70,60,0.28)]"
+      } ${selected ? "ring-2 ring-[#D6B56D] ring-offset-2 ring-offset-transparent" : ""}`}
       style={{ borderRadius: 2 }}
       aria-pressed={selected}
     >

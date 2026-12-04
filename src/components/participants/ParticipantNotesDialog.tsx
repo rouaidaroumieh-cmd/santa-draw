@@ -25,12 +25,14 @@ export default function ParticipantNotesDialog({
   open,
   refreshKey,
   onClose,
+  onNotesChanged,
 }: {
   state: CampaignState;
   selected: ParticipantStat | null;
   open: boolean;
   refreshKey: number;
   onClose: () => void;
+  onNotesChanged?: () => void;
 }) {
   const t = useT();
   const lang: Lang = useLang();
@@ -60,6 +62,7 @@ export default function ParticipantNotesDialog({
     const res = await removeParticipantNote(selected.id, authorName);
     if (res.ok && selected) {
       await loadNotes(selected.id);
+      onNotesChanged?.();
     }
     setRemoving(null);
   };

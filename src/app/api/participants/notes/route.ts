@@ -1,12 +1,15 @@
 import { getFunLabSessionName } from "@/server/fun-lab-auth";
-import { notesForSubject, upsertParticipantNote } from "@/server/participant-notes";
+import { notesForSubject, subjectIdsWithNotes, upsertParticipantNote } from "@/server/participant-notes";
 import { errorResponse, handle, json, readJsonBody } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle(async (request: Request) => {
   const subjectId = new URL(request.url).searchParams.get("subject")?.trim() ?? "";
-  if (!subjectId) return errorResponse("Please provide a subject id.", 400);
+  if (!subjectId) {
+    const subjectIds = await subjectIdsWithNotes();
+    return json({ ok: true, subjectIds });
+  }
   const notes = await notesForSubject(subjectId);
   return json({ ok: true, notes });
 });

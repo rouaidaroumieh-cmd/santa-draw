@@ -17,6 +17,20 @@ function fail(error: string, status = 400): Outcome<{ note: ParticipantNote }> {
   return { ok: false, error, status };
 }
 
+/** Subject ids that have at least one colleague note (for list highlighting). */
+export async function subjectIdsWithNotes(): Promise<string[]> {
+  try {
+    const rows = await getDb()
+      .select({ subjectId: participantNotes.subjectId })
+      .from(participantNotes)
+      .where(eq(participantNotes.campaignId, ROW_ID));
+    return [...new Set(rows.map((r) => r.subjectId))];
+  } catch (err) {
+    console.error("[participant-notes] table unavailable — run npm run db:push", err);
+    return [];
+  }
+}
+
 export async function notesForSubject(subjectId: string): Promise<ParticipantNote[]> {
   try {
     const rows = await getDb()
