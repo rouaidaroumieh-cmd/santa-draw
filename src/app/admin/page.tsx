@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import Avatar from "@/components/Avatar";
 import SantaGuessOfficialAdmin from "@/components/admin/SantaGuessOfficialAdmin";
 import DailyDraw from "@/components/DailyDraw";
@@ -27,6 +27,7 @@ import {
   updateParticipant,
   useCampaign,
   useIsAdmin,
+  useOrganiserSchedule,
   validateCurrentSchedule,
 } from "@/lib/store";
 import { FUN_LAB_GAMES, FUN_LAB_NAMES } from "@/lib/fun-lab-roster";
@@ -53,6 +54,7 @@ type ResetStep = "closed" | "warning" | "confirm";
 export default function AdminPage() {
   const state = useCampaign();
   const isAdmin = useIsAdmin();
+  const organiserSchedule = useOrganiserSchedule();
   const lang = useLang();
   const t = useT();
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
@@ -64,6 +66,14 @@ export default function AdminPage() {
   const importRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const photoTargetRef = useRef<string | null>(null);
+  const scheduleNoticeRef = useRef<HTMLParagraphElement | null>(null);
+  const [scheduleNotice, setScheduleNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [rebalancing, setRebalancing] = useState(false);
+
+  const idToName = useMemo(
+    () => (state ? Object.fromEntries(state.participants.map((p) => [p.id, p.name])) : {}),
+    [state],
+  );
 
   if (!state) {
     return (
@@ -88,6 +98,17 @@ export default function AdminPage() {
   const stats = campaignStats(state);
   const people = participantStats(state);
   const today = state.today;
+  const namesForDrawDay = (date: string): string => {
+    const revealed = state.results[date];
+    if (revealed) {
+      return revealed.participantIds.map((id) => idToName[id] ?? id).join(", ");
+    }
+    const planned = organiserSchedule?.find((d) => d.date === date);
+    if (planned) {
+      return planned.participantIds.map((id) => idToName[id] ?? id).join(", ");
+    }
+    return "—";
+  };
   const winnersPerDay = [...state.schedule]
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((day) => {
@@ -124,15 +145,26 @@ export default function AdminPage() {
   };
 
   const doRebalanceTail = async () => {
-    const res = await rebalanceScheduleTail();
-    setNotice({
-      tone: res.ok ? "ok" : "error",
-      text: res.ok
-        ? t(
-            "Upcoming draws were rebalanced: locked days unchanged, future days favour people with fewer past appearances (Yann’s deadline still applies).",
-          )
-        : t(res.error ?? "Upcoming draws could not be rebalanced."),
-    });
+    setRebalancing(true);
+    setScheduleNotice(null);
+    try {
+      const res = await rebalanceScheduleTail();
+      const text = !res.ok
+        ? t(res.error ?? "Upcoming draws could not be rebalanced.")
+        : res.scheduleChanged
+          ? t(
+              "Upcoming draws were rebalanced. Locked days are unchanged; see the names for future days in the table below.",
+            )
+          : t(
+              "The upcoming draw plan was already balanced — no change was needed. Future names are listed in the table below.",
+            );
+      setScheduleNotice({ tone: res.ok ? "ok" : "error", text });
+      requestAnimationFrame(() => {
+        scheduleNoticeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    } finally {
+      setRebalancing(false);
+    }
   };
 
   const onImport = async (file: File | undefined) => {
@@ -385,10 +417,10 @@ export default function AdminPage() {
                   type="button"
                   className="btn btn-dark"
                   onClick={() => void doRebalanceTail()}
-                  disabled={!locked}
+                  disabled={!locked || rebalancing}
                   title={t("Rebuild only days not yet revealed")}
                 >
-                  {t("Rebalance upcoming draws")}
+                  {rebalancing ? t("Rebalancing…") : t("Rebalance upcoming draws")}
                 </button>
                 <button
                   type="button"
@@ -402,6 +434,20 @@ export default function AdminPage() {
                   {t("Start the campaign")}
                 </button>
               </div>
+
+              {scheduleNotice ? (
+                <p
+                  ref={scheduleNoticeRef}
+                  role="status"
+                  className={`mt-5 border-l-2 px-5 py-3.5 text-[0.88rem] leading-relaxed ${
+                    scheduleNotice.tone === "error"
+                      ? "border-[#A33444] bg-[rgba(163,52,68,0.1)] text-[#7A1F2B]"
+                      : "border-[#245C46] bg-[rgba(36,92,70,0.12)] text-[#173D32]"
+                  }`}
+                >
+                  {scheduleNotice.text}
+                </p>
+              ) : null}
 
               {validation ? (
                 <div
@@ -429,7 +475,7 @@ export default function AdminPage() {
               <table className="w-full min-w-[520px] border-collapse text-left text-[#173D32]">
                 <thead>
                   <tr className="border-b border-[rgba(23,61,50,0.25)]">
-                    {[t("Date"), t("Winners"), t("Status")].map((h) => (
+                    {[t("Date"), t("Winners"), t("Names"), t("Status")].map((h) => (
                       <th key={h} className="label pb-3 text-[#6E6A5E]">
                         {h}
                       </th>
@@ -447,6 +493,9 @@ export default function AdminPage() {
                       >
                         {row.count} / {winnersOn(row.date)}
                       </td>
+                      <td className="max-w-[280px] py-3 pr-4 text-[0.82rem] leading-snug text-[#173D32] capitalize">
+                        {namesForDrawDay(row.date)}
+                      </td>
                       <td className="py-3 text-[0.82rem] text-[#4A463C]">{statusLabels[row.status]}</td>
                     </tr>
                   ))}
@@ -458,11 +507,16 @@ export default function AdminPage() {
                       {t("{count} selections", { count: totalWinners })}
                     </td>
                     <td />
+                    <td />
                   </tr>
                 </tfoot>
               </table>
               <p className="mt-5 text-[0.8rem] leading-relaxed text-[#6E6A5E]">
-                {t("Only the number of winners is shown for upcoming days. Names appear here once a day is drawn.")}
+                {organiserSchedule
+                  ? t(
+                      "Organiser view: locked days show revealed names; upcoming days show the planned draw (fairness + Yann’s deadline). Public pages never show future names.",
+                    )
+                  : t("Reload the page if names for upcoming days do not appear.")}
               </p>
             </div>
           </div>

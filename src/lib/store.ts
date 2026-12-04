@@ -16,7 +16,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { BackupFile } from "./backup";
 import { getEligibleDates, isEligibleDate } from "./dates";
 import { shuffle } from "./random";
-import type { CampaignState, Participant } from "./types";
+import type { CampaignState, DaySchedule, Participant } from "./types";
 
 const POLL_MS = 10_000;
 const NAME_SAVE_DELAY_MS = 500;
@@ -24,6 +24,7 @@ const NAME_SAVE_DELAY_MS = 500;
 let state: CampaignState | null = null;
 let serialised = "";
 let isAdmin = false;
+let organiserSchedule: DaySchedule[] | null = null;
 let syncError: string | null = null;
 
 /** Writes in flight or scheduled: refreshes are skipped meanwhile so they cannot overwrite them. */
@@ -56,6 +57,15 @@ function setState(next: CampaignState) {
 function setAdmin(value: boolean) {
   if (isAdmin === value) return;
   isAdmin = value;
+  if (!value) organiserSchedule = null;
+  emit();
+}
+
+function setOrganiserSchedule(next: DaySchedule[] | null) {
+  const json = next ? JSON.stringify(next) : "";
+  const prev = organiserSchedule ? JSON.stringify(organiserSchedule) : "";
+  if (json === prev) return;
+  organiserSchedule = next;
   emit();
 }
 
@@ -97,7 +107,9 @@ function post<T extends object = object>(url: string, body: unknown): Promise<Ap
 
 export async function refresh(): Promise<void> {
   if (drawBusy || pendingWrites > 0) return;
-  const res = await api<{ state: CampaignState; isAdmin: boolean }>("/api/campaign");
+  const res = await api<{ state: CampaignState; isAdmin: boolean; organiserSchedule?: DaySchedule[] }>(
+    "/api/campaign",
+  );
   if (drawBusy || pendingWrites > 0) return; // a write started while we were waiting
   if (!res.ok) {
     setSyncError(res.error);
@@ -106,6 +118,7 @@ export async function refresh(): Promise<void> {
   setSyncError(null);
   setAdmin(res.isAdmin);
   setState(res.state);
+  setOrganiserSchedule(res.isAdmin ? (res.organiserSchedule ?? null) : null);
 }
 
 /** An organiser action. `apply` replaces the local state with the server's answer. */
@@ -115,8 +128,9 @@ async function adminCall<T extends object = object>(
 ): Promise<ApiResult<T & { state?: CampaignState }>> {
   pendingWrites++;
   try {
-    const res = await post<T & { state?: CampaignState }>("/api/admin", body);
+    const res = await post<T & { state?: CampaignState; organiserSchedule?: DaySchedule[] }>("/api/admin", body);
     if (res.ok && apply && res.state) setState(res.state);
+    if (res.ok && res.organiserSchedule) setOrganiserSchedule(res.organiserSchedule);
     return res;
   } finally {
     pendingWrites--;
@@ -163,6 +177,11 @@ export function useCampaign(): CampaignState | null {
 /** True when the visitor is logged in as the organiser. */
 export function useIsAdmin(): boolean {
   return useSyncExternalStore(subscribe, () => isAdmin, () => false);
+}
+
+/** Full draw plan with names — only populated while the organiser is logged in. */
+export function useOrganiserSchedule(): DaySchedule[] | null {
+  return useSyncExternalStore(subscribe, () => organiserSchedule, () => null);
 }
 
 /** The last error met while loading the campaign, if any. */
@@ -238,9 +257,16 @@ export async function regenerateSchedule(): Promise<{ ok: boolean; error?: strin
   return res.ok ? { ok: true } : { ok: false, error: res.error };
 }
 
-export async function rebalanceScheduleTail(): Promise<{ ok: boolean; error?: string }> {
-  const res = await adminCall({ action: "rebalanceScheduleTail" });
-  return res.ok ? { ok: true } : { ok: false, error: res.error };
+export async function rebalanceScheduleTail(): Promise<{
+  ok: boolean;
+  error?: string;
+  scheduleChanged?: boolean;
+}> {
+  const res = await adminCall<{ scheduleChanged?: boolean }>({ action: "rebalanceScheduleTail" });
+  if (res.ok) await refresh();
+  return res.ok
+    ? { ok: true, scheduleChanged: res.scheduleChanged }
+    : { ok: false, error: res.error };
 }
 
 export async function validateCurrentSchedule(): Promise<{ ok: boolean; errors: string[] }> {

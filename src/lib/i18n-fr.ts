@@ -1015,6 +1015,16 @@ export const FR: Record<string, string> = {
   "Upcoming draws were rebalanced: locked days unchanged, future days favour people with fewer past appearances (Yann’s deadline still applies).":
     "Tirages à venir rééquilibrés : jours verrouillés inchangés, les suivants privilégient ceux qui sont passés le moins souvent (deadline de Yann inchangée).",
   "Upcoming draws could not be rebalanced.": "Impossible de rééquilibrer les tirages à venir.",
+  "Rebalancing…": "Rééquilibrage…",
+  "Upcoming draws were rebalanced. Locked days are unchanged; see the names for future days in the table below.":
+    "Tirages à venir rééquilibrés. Les jours verrouillés sont inchangés — voyez les prénoms des jours futurs dans le tableau ci-dessous.",
+  "The upcoming draw plan was already balanced — no change was needed. Future names are listed in the table below.":
+    "Le planning des tirages à venir était déjà équilibré — rien à modifier. Les prénoms futurs sont dans le tableau ci-dessous.",
+  Names: "Prénoms",
+  "Organiser view: locked days show revealed names; upcoming days show the planned draw (fairness + Yann’s deadline). Public pages never show future names.":
+    "Vue organisateur : jours verrouillés = noms révélés ; jours à venir = tirage prévu (équité + deadline Yann). Le public ne voit jamais les noms futurs.",
+  "Reload the page if names for upcoming days do not appear.":
+    "Rechargez la page si les prénoms des jours à venir n’apparaissent pas.",
   "The schedule could not be regenerated.": "Le planning n'a pas pu être régénéré.",
   "Backup restored. The campaign now matches the imported file.":
     "Sauvegarde restaurée. La campagne correspond maintenant au fichier importé.",

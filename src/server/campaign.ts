@@ -259,8 +259,37 @@ export async function getPublicState(db: Executor = getDb()): Promise<CampaignSt
   return toPublicState(config, results, photoUrls);
 }
 
+/** Public state plus the full draw plan for the organiser UI only. */
+export async function getClientCampaignPayload(
+  includeOrganiserSchedule: boolean,
+): Promise<{ state: CampaignState; organiserSchedule?: CampaignConfig["schedule"] }> {
+  const db = getDb();
+  const config = await loadConfig(db);
+  const results = await loadResults(db);
+  const photoUrls = await loadPhotoUrls(db, config.participants);
+  return {
+    state: toPublicState(config, results, photoUrls),
+    organiserSchedule: includeOrganiserSchedule ? config.schedule : undefined,
+  };
+}
+
 async function stateOutcome(db: Executor): Promise<{ ok: true; state: CampaignState }> {
   return { ok: true, state: await getPublicState(db) };
+}
+
+async function stateOutcomeWithSchedule(
+  db: Executor,
+  extra?: Record<string, unknown>,
+): Promise<{ ok: true; state: CampaignState; organiserSchedule: CampaignConfig["schedule"] } & Record<string, unknown>> {
+  const config = await loadConfig(db);
+  const results = await loadResults(db);
+  const photoUrls = await loadPhotoUrls(db, config.participants);
+  return {
+    ok: true,
+    state: toPublicState(config, results, photoUrls),
+    organiserSchedule: config.schedule,
+    ...extra,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -395,11 +424,11 @@ export async function rebalanceScheduleTail(): Promise<Outcome<{ state: Campaign
   if (!repaired) {
     return fail("Could not rebalance upcoming draws with the current locked results.", 500);
   }
-  if (JSON.stringify(repaired) === JSON.stringify(config.schedule)) {
-    return stateOutcome(db);
+  const scheduleChanged = JSON.stringify(repaired) !== JSON.stringify(config.schedule);
+  if (scheduleChanged) {
+    await saveConfig(db, { ...config, schedule: repaired });
   }
-  await saveConfig(db, { ...config, schedule: repaired });
-  return stateOutcome(db);
+  return stateOutcomeWithSchedule(db, { scheduleChanged });
 }
 
 export async function regenerateSchedule(): Promise<Outcome<{ state: CampaignState }>> {
