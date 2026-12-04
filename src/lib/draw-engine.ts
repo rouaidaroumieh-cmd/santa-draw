@@ -23,12 +23,28 @@ export const TOTAL_SELECTIONS = PARTICIPANT_COUNT * SELECTIONS_PER_PARTICIPANT; 
 
 /**
  * Organiser exceptions: the last date on which a participant may be drawn.
- * p01 is Yann — his three selections all fall before 17 December 2026.
- * Applied when a schedule is generated; it only makes the schedule stricter.
+ * p01 is Yann — all three draws on or before 15 December (never on the 16th).
  */
 export const PARTICIPANT_DEADLINES: Readonly<Record<string, string>> = {
-  p01: "2026-12-16",
+  p01: "2026-12-15",
 };
+
+/** Index of each draw day in the campaign (for spacing rules). */
+const ELIGIBLE_DATE_INDEX = new Map(getEligibleDates().map((d, i) => [d, i]));
+
+function eligibleDateIndex(date: string): number {
+  const idx = ELIGIBLE_DATE_INDEX.get(date);
+  if (idx === undefined) throw new Error(`Unknown draw date ${date}`);
+  return idx;
+}
+
+/**
+ * Gap in draw-day indices between two appearances of the same person.
+ * 3 ⇒ at least two other draw days between (avoids back-to-back or “two days apart”).
+ */
+const TARGET_APPEARANCE_INDEX_GAP = 3;
+const MIN_APPEARANCE_INDEX_GAP = 2;
+const PREFERRED_APPEARANCE_INDEX_GAP = 5;
 
 function appearancesUsed(remaining: ReadonlyMap<string, number>, id: string): number {
   return SELECTIONS_PER_PARTICIPANT - (remaining.get(id) ?? 0);
@@ -60,7 +76,8 @@ function fairnessMinUsed(remaining: ReadonlyMap<string, number>, participantIds:
  * Strategy: weighted greedy dealing with a restart-on-dead-end loop.
  * Fairness: nobody is drawn for their (k+1)th time until every participant
  * still in the pool has been drawn at least k times. Yann (p01) must finish
- * all three draws on or before 2026-12-16 (`PARTICIPANT_DEADLINES`).
+ * all three draws on or before 15 December (`PARTICIPANT_DEADLINES`), and
+ * appearances are spread across draw days when the pool allows.
  */
 export function generateSchedule(participantIds: readonly string[]): DaySchedule[] {
   if (participantIds.length !== PARTICIPANT_COUNT) {
@@ -71,16 +88,64 @@ export function generateSchedule(participantIds: readonly string[]): DaySchedule
     throw new Error(`Schedule requires exactly ${DRAW_DAY_COUNT} eligible dates.`);
   }
 
-  for (let attempt = 0; attempt < 500; attempt++) {
+  for (let attempt = 0; attempt < 1500; attempt++) {
     const schedule = tryBuildSchedule(participantIds, dates);
     if (schedule) {
       const check = validateSchedule(schedule, participantIds);
-      if (check.ok && respectsDeadlines(schedule) && respectsAppearanceFairness(schedule, participantIds)) {
+      if (
+        check.ok &&
+        respectsDeadlines(schedule) &&
+        respectsAppearanceFairness(schedule, participantIds) &&
+        scheduleRespectsAppearanceSpacing(schedule, MIN_APPEARANCE_INDEX_GAP)
+      ) {
         return schedule;
       }
     }
   }
-  throw new Error("Could not build a valid schedule after 500 attempts.");
+  throw new Error("Could not build a valid schedule after 1500 attempts.");
+}
+
+/** Same person cannot appear again within `minIndexGap` draw-day indices (when enforced). */
+export function scheduleRespectsAppearanceSpacing(
+  schedule: readonly DaySchedule[],
+  minIndexGap: number,
+): boolean {
+  const last = new Map<string, number>();
+  for (const day of schedule) {
+    const idx = eligibleDateIndex(day.date);
+    for (const id of day.participantIds) {
+      const prev = last.get(id);
+      if (prev !== undefined && idx - prev < minIndexGap) return false;
+      last.set(id, idx);
+    }
+  }
+  return true;
+}
+
+function suffixRespectsAppearanceSpacing(
+  suffix: readonly DaySchedule[],
+  lastDrawIndex: ReadonlyMap<string, number>,
+  minIndexGap: number,
+): boolean {
+  const last = new Map(lastDrawIndex);
+  for (const day of suffix) {
+    const idx = eligibleDateIndex(day.date);
+    for (const id of day.participantIds) {
+      const prev = last.get(id);
+      if (prev !== undefined && idx - prev < minIndexGap) return false;
+      last.set(id, idx);
+    }
+  }
+  return true;
+}
+
+function appearanceSpacingWeight(lastIndex: number | undefined, dayIndex: number): number {
+  if (lastIndex === undefined) return 1;
+  const gap = dayIndex - lastIndex;
+  if (gap < MIN_APPEARANCE_INDEX_GAP) return 0.08;
+  if (gap < TARGET_APPEARANCE_INDEX_GAP) return 0.2 + gap * 0.15;
+  if (gap >= PREFERRED_APPEARANCE_INDEX_GAP) return 1.35;
+  return 0.55 + gap * 0.12;
 }
 
 export function respectsDeadlines(schedule: DaySchedule[]): boolean {
@@ -120,10 +185,23 @@ export function respectsAppearanceFairness(
 type BuildState = {
   remaining: Map<string, number>;
   recent: Set<string>;
+  lastDrawIndex: Map<string, number>;
 };
 
+function newBuildState(participantIds: readonly string[]): BuildState {
+  return {
+    remaining: new Map(participantIds.map((id) => [id, SELECTIONS_PER_PARTICIPANT])),
+    recent: new Set(),
+    lastDrawIndex: new Map(),
+  };
+}
+
 function cloneBuildState(state: BuildState): BuildState {
-  return { remaining: new Map(state.remaining), recent: new Set(state.recent) };
+  return {
+    remaining: new Map(state.remaining),
+    recent: new Set(state.recent),
+    lastDrawIndex: new Map(state.lastDrawIndex),
+  };
 }
 
 function buildScheduleSegment(
@@ -135,33 +213,45 @@ function buildScheduleSegment(
   const schedule: DaySchedule[] = [];
 
   for (const date of dates) {
+    const dayIndex = eligibleDateIndex(date);
     const picked: string[] = [];
     const usedToday = new Set<string>();
 
     for (let slot = 0; slot < winnersOn(date); slot++) {
       const minUsed = fairnessMinUsed(remaining, participantIds);
-      const pool: string[] = [];
-      const weights: number[] = [];
-      for (const id of participantIds) {
-        const left = remaining.get(id) ?? 0;
-        if (left <= 0 || usedToday.has(id)) continue;
-        if (appearancesUsed(remaining, id) !== minUsed) continue;
-        const deadline = PARTICIPANT_DEADLINES[id];
-        if (deadline !== undefined && date > deadline) continue;
-        pool.push(id);
-        let w = left * left;
-        if (recent.has(id)) w *= 0.12;
-        if (deadline !== undefined) {
-          const daysLeft = eligibleDrawDaysThrough(date, deadline);
-          if (daysLeft < left) continue;
-          if (daysLeft <= left) w *= 8;
-          else if (daysLeft <= left + 1) w *= 3;
-        }
-        weights.push(w);
-      }
-      if (pool.length === 0) return null;
+      let minGap = TARGET_APPEARANCE_INDEX_GAP;
+      let chosen: string | null = null;
 
-      const chosen = weightedPick(pool, weights);
+      for (let relax = 0; relax < 3 && !chosen; relax++) {
+        const pool: string[] = [];
+        const weights: number[] = [];
+        for (const id of participantIds) {
+          const left = remaining.get(id) ?? 0;
+          if (left <= 0 || usedToday.has(id)) continue;
+          if (appearancesUsed(remaining, id) !== minUsed) continue;
+          const deadline = PARTICIPANT_DEADLINES[id];
+          if (deadline !== undefined && date > deadline) continue;
+          const lastIdx = state.lastDrawIndex.get(id);
+          if (lastIdx !== undefined && dayIndex - lastIdx < minGap) continue;
+          pool.push(id);
+          let w = left * left;
+          if (recent.has(id)) w *= 0.12;
+          w *= appearanceSpacingWeight(lastIdx, dayIndex);
+          if (deadline !== undefined) {
+            const daysLeft = eligibleDrawDaysThrough(date, deadline);
+            if (daysLeft < left) continue;
+            if (daysLeft <= left) w *= 8;
+            else if (daysLeft <= left + 1) w *= 3;
+          }
+          weights.push(w);
+        }
+        if (pool.length === 0) {
+          minGap = Math.max(MIN_APPEARANCE_INDEX_GAP, minGap - 1);
+          continue;
+        }
+        chosen = weightedPick(pool, weights);
+      }
+
       if (!chosen) return null;
       picked.push(chosen);
       usedToday.add(chosen);
@@ -169,7 +259,10 @@ function buildScheduleSegment(
     }
 
     recent.clear();
-    for (const id of picked) recent.add(id);
+    for (const id of picked) {
+      recent.add(id);
+      state.lastDrawIndex.set(id, dayIndex);
+    }
     schedule.push({ date, participantIds: picked });
   }
 
@@ -180,10 +273,7 @@ function tryBuildSchedule(
   participantIds: readonly string[],
   dates: readonly string[],
 ): DaySchedule[] | null {
-  const state: BuildState = {
-    remaining: new Map(participantIds.map((id) => [id, SELECTIONS_PER_PARTICIPANT])),
-    recent: new Set(),
-  };
+  const state = newBuildState(participantIds);
   const schedule = buildScheduleSegment(participantIds, dates, state);
   if (!schedule) return null;
   for (const id of participantIds) {
@@ -203,10 +293,7 @@ function buildPrefixFromResults(
   const dates = getEligibleDates();
   const revealed = new Set(Object.keys(results));
   const prefix: DaySchedule[] = [];
-  const state: BuildState = {
-    remaining: new Map(participantIds.map((id) => [id, SELECTIONS_PER_PARTICIPANT])),
-    recent: new Set(),
-  };
+  const state = newBuildState(participantIds);
 
   for (const date of dates) {
     if (!revealed.has(date)) break;
@@ -214,6 +301,7 @@ function buildPrefixFromResults(
     if (!fromResult) return null;
     const ids = fromResult;
     if (!ids || ids.length !== winnersOn(date)) return null;
+    const dayIndex = eligibleDateIndex(date);
     for (const id of ids) {
       if (!participantIds.includes(id)) return null;
       const left = state.remaining.get(id) ?? 0;
@@ -221,7 +309,10 @@ function buildPrefixFromResults(
       state.remaining.set(id, left - 1);
     }
     state.recent.clear();
-    for (const id of ids) state.recent.add(id);
+    for (const id of ids) {
+      state.recent.add(id);
+      state.lastDrawIndex.set(id, dayIndex);
+    }
     prefix.push({ date, participantIds: [...ids] });
   }
 
@@ -234,6 +325,7 @@ function acceptRepairedSchedule(
   trial: BuildState,
   participantIds: readonly string[],
   remainingAfterPrefix: ReadonlyMap<string, number>,
+  lastDrawIndexAfterPrefix: ReadonlyMap<string, number>,
 ): DaySchedule[] | null {
   for (const id of participantIds) {
     if ((trial.remaining.get(id) ?? 0) !== 0) return null;
@@ -242,10 +334,13 @@ function acceptRepairedSchedule(
   const check = validateSchedule(combined, participantIds);
   if (!check.ok || !respectsDeadlines(combined)) return null;
   if (!scheduleSuffixFairFromRemaining(suffix, participantIds, remainingAfterPrefix)) return null;
+  if (!suffixRespectsAppearanceSpacing(suffix, lastDrawIndexAfterPrefix, MIN_APPEARANCE_INDEX_GAP)) {
+    return null;
+  }
   return combined;
 }
 
-const REPAIR_TAIL_ATTEMPTS = 3000;
+const REPAIR_TAIL_ATTEMPTS = 4000;
 
 export function repairScheduleTail(
   participantIds: readonly string[],
@@ -257,6 +352,7 @@ export function repairScheduleTail(
 
   const { prefix, stateAfterPrefix } = prefixResult;
   const remainingSnapshot = new Map(stateAfterPrefix.remaining);
+  const lastDrawSnapshot = new Map(stateAfterPrefix.lastDrawIndex);
   const suffixDates = getEligibleDates().filter((d) => !results[d]);
 
   for (let attempt = 0; attempt < REPAIR_TAIL_ATTEMPTS; attempt++) {
@@ -265,7 +361,14 @@ export function repairScheduleTail(
       attempt > 0 && attempt % 7 === 0 ? shuffle([...participantIds]) : participantIds;
     const suffix = buildScheduleSegment(order, suffixDates, trial);
     if (!suffix) continue;
-    const combined = acceptRepairedSchedule(prefix, suffix, trial, participantIds, remainingSnapshot);
+    const combined = acceptRepairedSchedule(
+      prefix,
+      suffix,
+      trial,
+      participantIds,
+      remainingSnapshot,
+      lastDrawSnapshot,
+    );
     if (combined) return combined;
   }
   return null;
@@ -347,7 +450,15 @@ export function lockedScheduleTailNeedsRepair(
   const remaining = remainingAfterRevealedResults(results, participantIds);
   if (!remaining) return true;
   const suffix = schedule.filter((d) => !results[d.date]);
-  return !scheduleSuffixFairFromRemaining(suffix, participantIds, remaining);
+  if (!scheduleSuffixFairFromRemaining(suffix, participantIds, remaining)) return true;
+  const lastDraw = new Map<string, number>();
+  for (const date of getEligibleDates()) {
+    const row = results[date];
+    if (!row) break;
+    const idx = eligibleDateIndex(date);
+    for (const id of row.participantIds) lastDraw.set(id, idx);
+  }
+  return !suffixRespectsAppearanceSpacing(suffix, lastDraw, MIN_APPEARANCE_INDEX_GAP);
 }
 
 /* ------------------------------------------------------------------ */
