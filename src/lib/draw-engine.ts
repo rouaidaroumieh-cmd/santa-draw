@@ -233,17 +233,19 @@ function acceptRepairedSchedule(
   suffix: DaySchedule[],
   trial: BuildState,
   participantIds: readonly string[],
+  remainingAfterPrefix: ReadonlyMap<string, number>,
 ): DaySchedule[] | null {
   for (const id of participantIds) {
     if ((trial.remaining.get(id) ?? 0) !== 0) return null;
   }
   const combined = [...prefix, ...suffix];
   const check = validateSchedule(combined, participantIds);
-  if (!check.ok || !respectsDeadlines(combined) || !respectsAppearanceFairness(combined, participantIds)) {
-    return null;
-  }
+  if (!check.ok || !respectsDeadlines(combined)) return null;
+  if (!scheduleSuffixFairFromRemaining(suffix, participantIds, remainingAfterPrefix)) return null;
   return combined;
 }
+
+const REPAIR_TAIL_ATTEMPTS = 3000;
 
 export function repairScheduleTail(
   participantIds: readonly string[],
@@ -254,16 +256,49 @@ export function repairScheduleTail(
   if (!prefixResult) return null;
 
   const { prefix, stateAfterPrefix } = prefixResult;
+  const remainingSnapshot = new Map(stateAfterPrefix.remaining);
   const suffixDates = getEligibleDates().filter((d) => !results[d]);
 
-  for (let attempt = 0; attempt < 500; attempt++) {
+  for (let attempt = 0; attempt < REPAIR_TAIL_ATTEMPTS; attempt++) {
     const trial = cloneBuildState(stateAfterPrefix);
-    const suffix = buildScheduleSegment(participantIds, suffixDates, trial);
+    const order =
+      attempt > 0 && attempt % 7 === 0 ? shuffle([...participantIds]) : participantIds;
+    const suffix = buildScheduleSegment(order, suffixDates, trial);
     if (!suffix) continue;
-    const combined = acceptRepairedSchedule(prefix, suffix, trial, participantIds);
+    const combined = acceptRepairedSchedule(prefix, suffix, trial, participantIds, remainingSnapshot);
     if (combined) return combined;
   }
   return null;
+}
+
+/** Locked draws in `results` must match the stored schedule for those dates. */
+export function scheduleMatchesLockedResults(
+  schedule: DaySchedule[],
+  results: Record<string, { participantIds: string[] }>,
+): boolean {
+  for (const [date, row] of Object.entries(results)) {
+    const day = schedule.find((d) => d.date === date);
+    if (!day) return false;
+    const planned = day.participantIds;
+    const actual = row.participantIds;
+    if (planned.length !== actual.length) return false;
+    for (let i = 0; i < planned.length; i++) {
+      if (planned[i] !== actual[i]) return false;
+    }
+  }
+  return true;
+}
+
+/** Align stored schedule entries with what is already locked in `draw_results`. */
+export function syncSchedulePrefixFromResults(
+  schedule: DaySchedule[],
+  results: Record<string, { participantIds: string[] }>,
+): DaySchedule[] {
+  return schedule.map((day) => {
+    const locked = results[day.date];
+    if (!locked) return day;
+    return { ...day, participantIds: [...locked.participantIds] };
+  });
 }
 
 /**
@@ -307,9 +342,8 @@ export function lockedScheduleTailNeedsRepair(
   participantIds: readonly string[],
 ): boolean {
   const structural = validateSchedule(schedule, participantIds);
-  if (!structural.ok || !respectsDeadlines(schedule) || !respectsAppearanceFairness(schedule, participantIds)) {
-    return true;
-  }
+  if (!structural.ok || !respectsDeadlines(schedule)) return true;
+  if (!scheduleMatchesLockedResults(schedule, results)) return true;
   const remaining = remainingAfterRevealedResults(results, participantIds);
   if (!remaining) return true;
   const suffix = schedule.filter((d) => !results[d.date]);

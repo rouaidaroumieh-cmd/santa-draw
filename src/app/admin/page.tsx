@@ -16,7 +16,6 @@ import {
   getBackup,
   login,
   logout,
-  rebalanceScheduleTail,
   regenerateSchedule,
   resetCampaign,
   resetFunLabAndGames,
@@ -66,10 +65,6 @@ export default function AdminPage() {
   const importRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const photoTargetRef = useRef<string | null>(null);
-  const scheduleNoticeRef = useRef<HTMLParagraphElement | null>(null);
-  const [scheduleNotice, setScheduleNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
-  const [rebalancing, setRebalancing] = useState(false);
-
   const idToName = useMemo(
     () => (state ? Object.fromEntries(state.participants.map((p) => [p.id, p.name])) : {}),
     [state],
@@ -142,29 +137,6 @@ export default function AdminPage() {
         ? t("A new randomised schedule has been generated and validated.")
         : t(res.error ?? "The schedule could not be regenerated."),
     });
-  };
-
-  const doRebalanceTail = async () => {
-    setRebalancing(true);
-    setScheduleNotice(null);
-    try {
-      const res = await rebalanceScheduleTail();
-      const text = !res.ok
-        ? t(res.error ?? "Upcoming draws could not be rebalanced.")
-        : res.scheduleChanged
-          ? t(
-              "Upcoming draws were rebalanced. Locked days are unchanged; see the names for future days in the table below.",
-            )
-          : t(
-              "The upcoming draw plan was already balanced — no change was needed. Future names are listed in the table below.",
-            );
-      setScheduleNotice({ tone: res.ok ? "ok" : "error", text });
-      requestAnimationFrame(() => {
-        scheduleNoticeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
-    } finally {
-      setRebalancing(false);
-    }
   };
 
   const onImport = async (file: File | undefined) => {
@@ -415,15 +387,6 @@ export default function AdminPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-dark"
-                  onClick={() => void doRebalanceTail()}
-                  disabled={!locked || rebalancing}
-                  title={t("Rebuild only days not yet revealed")}
-                >
-                  {rebalancing ? t("Rebalancing…") : t("Rebalance upcoming draws")}
-                </button>
-                <button
-                  type="button"
                   className="btn btn-gold"
                   onClick={async () => {
                     await startCampaign();
@@ -434,20 +397,6 @@ export default function AdminPage() {
                   {t("Start the campaign")}
                 </button>
               </div>
-
-              {scheduleNotice ? (
-                <p
-                  ref={scheduleNoticeRef}
-                  role="status"
-                  className={`mt-5 border-l-2 px-5 py-3.5 text-[0.88rem] leading-relaxed ${
-                    scheduleNotice.tone === "error"
-                      ? "border-[#A33444] bg-[rgba(163,52,68,0.1)] text-[#7A1F2B]"
-                      : "border-[#245C46] bg-[rgba(36,92,70,0.12)] text-[#173D32]"
-                  }`}
-                >
-                  {scheduleNotice.text}
-                </p>
-              ) : null}
 
               {validation ? (
                 <div
